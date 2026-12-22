@@ -15,13 +15,19 @@ var player : Node2D
 const enemy_scn : PackedScene = preload("res://Entities/Enemies/Base/base_enemy.tscn")
 
 # Stats
-var rank : int = -1:	# The effective hp
+var rank : int = -1:			# The effective hp
 	set(value):
 		rank_update.emit(value)
 		rank = value
-var true_rank : int 	# The rank the enemy spawned with and uses abilities based off of
+var true_rank : int 			# The rank the enemy spawned with and uses abilities based off of
 var suit : MiniCard.Suits = MiniCard.Suits.CLUB
-var is_dead : bool = false
+var is_dead: bool: # Flagged when enemy should no longer interact with battle
+	get:
+		return (
+				is_queued_for_deletion()
+				or rank == 0
+				or (is_instance_valid(animation_player) and animation_player.current_animation == "death")
+		)
 
 # Status Effects
 var chained : bool = false:		# Locklash
@@ -102,7 +108,6 @@ func damage(amt : int) -> int:
 	rank  = max(rank-amt, 0)
 	damaged.emit(amt)
 	if rank <= 0:
-		is_dead = true
 		play("death")
 	else:
 		play("shake")
@@ -191,6 +196,7 @@ func _on_animation_player_animation_finished(_anim_name: StringName) -> void:
 	if _anim_name == "death":
 		freed.emit(self)
 		queue_free()
+		return
 	
 	if attack_disabled or slowed:
 		animation_player.play("hindered_idle")
