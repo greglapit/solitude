@@ -28,8 +28,8 @@ var curr_weapon : Weapon:							# Current player weapon
 	set(value):
 		curr_weapon = value
 		active_weapon(value)
-var player_weapons : Dictionary						## Rank : Weapon
-var enemies : Array
+var player_weapons: Dictionary = {}					## Rank : Weapon
+var enemies: Array = []
 var hp : int = Globals.hp:
 	set(value):
 		Globals.hp = value
@@ -39,7 +39,7 @@ var actions : int = Globals.actions					# Actions player has left (draw, cut, so
 var crits_stored : int = 0							# Number of crits stored
 var drawing : bool = false							# Turned on when drawing started, off when it ends
 var chaining : bool = false							# Turned on when chain attack is occuring
-var pausing_weapons : Array[Weapon]					# Weapon pausing chaining for effects to take place
+var pausing_weapons: Array[Weapon] = []				# Weapon pausing chaining for effects to take place
 
 var combat_data : Dictionary = {
 	"hp_delta" = 0,
@@ -144,9 +144,10 @@ func reset_globals() -> void:
 func spawn_enemy(num : int = 1, enemy_data : Dictionary = {}) -> void:
 	for i : int in range(num):
 		enemies = get_tree().get_nodes_in_group("enemies")
-		var enemy : Enemy = Enemy.new_enemy(MiniCard.Suits.HEART, range(1,6)) # 2 * (2 + randi() % 2)
-		enemy.position = enemy_positions[enemies.size()]
-		enemy.z_index -= enemies.size()-1
+		var enemy: Enemy = Enemy.new_enemy(MiniCard.Suits.HEART, range(1, 6)) # 2 * (2 + randi() % 2)
+		var pos_idx: int = clamp(enemies.size(), 0, enemy_positions.size() - 1)
+		enemy.position = enemy_positions[pos_idx]
+		enemy.z_index -= enemies.size() - 1
 		
 		if enemy_data:
 			for prop : String in enemy_data.keys():
@@ -176,15 +177,19 @@ func align_enemies(tweening : bool = true) -> void:
 	#pause_input = true
 	await weapon_pause()
 	enemies = get_tree().get_nodes_in_group("enemies")
-	for i : int in enemies.size():
-		if tweening:
-			var tween : Tween = create_tween()
+	if enemies.is_empty():
+		return
+
+	var target_count: int = min(enemies.size(), enemy_positions.size())
+	if tweening:
+		var tween: Tween = create_tween().set_parallel(true)
+		for i: int in target_count:
 			tween.tween_property(enemies[i], "position", enemy_positions[i], 0.3) \
-			 .set_trans(Tween.TRANS_SINE)\
-			 .set_ease(Tween.EASE_OUT)
-			if i == enemies.size() - 1:
-				await tween.finished
-		else:
+					.set_trans(Tween.TRANS_SINE) \
+					.set_ease(Tween.EASE_OUT)
+		await tween.finished
+	else:
+		for i: int in target_count:
 			enemies[i].position = enemy_positions[i]
 			enemies[i].z_index = 5 - i
 	
@@ -195,7 +200,7 @@ func initiate_combat() -> void:
 	if curr_weapon:
 		combat_data = curr_weapon.resolve_combat()
 		return
-	else:
+	elif not enemies.is_empty():
 		var target : Enemy = enemies[0]
 		var was_disabled : bool = target.attack_disabled
 		combat_data = target.attack(null, combat_data)
@@ -213,6 +218,8 @@ func initiate_combat() -> void:
 				await weapon_pause()
 			_on_weapon_hp_update(combat_data["hp_delta"])
 		_on_weapon_combat_fin(null)
+	else:
+		_on_weapon_combat_fin(null)
 	
 #endregion
 
@@ -229,10 +236,16 @@ func update_crit_button() -> void:
 		if crits_stored >= curr_weapon.special_cost:
 			crit_button.enable()
 
-func weapon_pause() -> void:
-	while !pausing_weapons.is_empty():
+## Waits for any weapons undergoing pause effects, with timeout safety
+func weapon_pause(max_wait_time: float = 5.0) -> void:
+	var time_elapsed: float = 0.0
+	while not pausing_weapons.is_empty():
 		await get_tree().process_frame
-	return
+		time_elapsed += get_process_delta_time()
+		if time_elapsed >= max_wait_time:
+			push_warning("weapon_pause timed out waiting for weapons: %s" % [pausing_weapons])
+			pausing_weapons.clear()
+			break
 
 func update_attack_buttons() -> void:
 	if mini_equipped and !chaining and !enemies.is_empty():
@@ -322,7 +335,9 @@ func draw_card(amount : int = 1) -> void:
 	
 	if amount <= 0:
 		push_error("No space to draw")
+		drawing = false
 		pause_input = false
+		return
 		
 	for i : int in range(amount):
 		var mini_card : MiniCard = MiniCard.new_random_card(Globals.armory.keys())
@@ -343,32 +358,47 @@ func draw_card(amount : int = 1) -> void:
 		mini_card.free.connect(_on_mini_card_free)
 	return
 
-func align_mini_cards(tweening : bool = true) -> void:
-	var spacing : float = 30
-	var mini_cards : Array = get_tree().get_nodes_in_group("mini_cards")
-	var num_cards : int = get_tree().get_node_count_in_group("mini_cards")
-	var half : float = (num_cards - 1) / 2.0
-	var positions : Array[Vector2]
-	
+func align_mini_cards(tweening: bool = true) -> Tween:
+	var spacing: float = 30
+	var mini_cards: Array = get_tree().get_nodes_in_group("mini_cards")
+	var num_cards: int = mini_cards.size()
+	if num_cards == 0:
+		return null
+
+	var half: float = (num_cards - 1) / 2.0
+	var positions: Array[Vector2] = []
+
 	# Sort nodes based on current x position to account for dragging
 	mini_cards.sort_custom(func(a: MiniCard, b: MiniCard) -> bool: \
-		return a.global_position.x < b.global_position.x)
-	
-	for i : int in range(num_cards):
-		var offset_x : float = (i - half) * spacing
+			return a.global_position.x < b.global_position.x)
+
+	for i: int in range(num_cards):
+		var offset_x: float = (i - half) * spacing
 		positions.append(armory_position + Vector2(offset_x, 0))
-	
-	for i : int in range(mini_cards.size()):
+
+	var tween: Tween = create_tween().set_parallel(true) if tweening else null
+	for i: int in range(num_cards):
 		if mini_cards[i] != mini_equipped:
 			mini_cards[i].visible = true
-		mini_cards[i].z_index =  11
-		if tweening:
-			var tween : Tween = create_tween()
+		mini_cards[i].z_index = 11
+		if tweening and tween:
 			tween.tween_property(mini_cards[i], "position", positions[i], 0.3) \
-			 .set_trans(Tween.TRANS_SINE)\
-			 .set_ease(Tween.EASE_OUT)
+					.set_trans(Tween.TRANS_SINE) \
+					.set_ease(Tween.EASE_OUT)
 		else:
 			mini_cards[i].global_position = positions[i]
+	return tween
+
+
+func start_drag_return_select_cooldown(return_tween: Tween) -> void:
+	select_cooldown_token += 1
+	var token: int = select_cooldown_token
+	select_on_cooldown = true
+	if return_tween and return_tween.is_valid():
+		await return_tween.finished
+	await get_tree().create_timer(SELECT_COOLDOWN_DURATION).timeout
+	if token == select_cooldown_token:
+		select_on_cooldown = false
 
 func equip_mini_card(mini_card : MiniCard = null, player_update : bool = true) -> void:
 	
@@ -385,7 +415,10 @@ func equip_mini_card(mini_card : MiniCard = null, player_update : bool = true) -
 			var mini_cards : Array = get_tree().get_nodes_in_group("mini_cards") 
 			mini_cards.sort_custom(func(a: MiniCard, b: MiniCard) -> bool: \
 			return a.global_position.x < b.global_position.x)
-			mini_equipped.position = mini_cards.back().position + Vector2(30,0)
+			if not mini_cards.is_empty():
+				mini_equipped.position = mini_cards.back().position + Vector2(30, 0)
+			else:
+				mini_equipped.position = armory_position
 			mini_equipped.visible = true
 			mini_equipped.add_to_group("mini_cards")
 		mini_card.play("equip")
@@ -477,10 +510,15 @@ func _process(_delta: float) -> void:
 	
 	if dragging and dragged_card:
 		# Failsafe to stop dragging when not holding button
-		if !Input.is_action_pressed("left_click"):
+		if not Input.is_action_pressed("left_click"):
 			dragging = false
-		dragged_card.z_index = 12
-		dragged_card.position = get_global_mouse_position()
+			var return_tween: Tween = align_mini_cards()
+			start_drag_return_select_cooldown(return_tween)
+			dragged_card = null
+		else:
+			dragged_card.deselect()
+			dragged_card.z_index = 12
+			dragged_card.position = get_global_mouse_position()
 		
 	if crit_infinite:
 		crits_stored = 3
@@ -536,11 +574,9 @@ func _on_attack_button_pressed() -> void:
 		return
 	attack_button.disabled = true
 	chain_button.disabled = true
-	if !curr_weapon or get_tree().get_nodes_in_group("enemies").is_empty():
+	if not curr_weapon or get_tree().get_nodes_in_group("enemies").is_empty():
 		return
 	pause_input = true
-	if !curr_weapon or get_tree().get_nodes_in_group("enemies").is_empty():
-		return
 	initiate_combat()
 
 
@@ -595,27 +631,31 @@ func _on_weapon_display_update() -> void:
 #region
 
 # MiniCard dragging and equipping
-var click_pos : Vector2 = Vector2.ZERO
+var click_pos: Vector2 = Vector2.ZERO
 var dragging: bool = false
-var dragged_card : MiniCard = null
-const DRAG_THRESHOLD : float = 2.0
+var dragged_card: MiniCard = null
+var select_on_cooldown: bool = false
+var select_cooldown_token: int = 0
+const DRAG_THRESHOLD: float = 2.0
+const SELECT_COOLDOWN_DURATION: float = 0.2
 
-func _on_mini_card_input_event(_viewport: Node, event: InputEvent, _shape_idx: int, mini_card : MiniCard) -> void:
-	if !spam_timer.is_stopped() or pause_input or mini_card.used:
+
+func _on_mini_card_input_event(_viewport: Node, event: InputEvent, _shape_idx: int, mini_card: MiniCard) -> void:
+	if not spam_timer.is_stopped() or pause_input or mini_card.used:
 		return
-	
+
 	if dragged_card and mini_card != dragged_card:
 		return
-	
+
 	if event is InputEventMouseButton \
-	and event.button_index == MOUSE_BUTTON_LEFT:
+			and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			click_pos = event.position
 			dragging = false
 			dragged_card = null
 		else:
 			# Letting go of mouse button. If you were dragging or not
-			if !dragging:
+			if not dragging:
 				equip_mini_card(mini_card)
 				spam_timer.wait_time = 0.5
 				spam_timer.start()
@@ -624,21 +664,23 @@ func _on_mini_card_input_event(_viewport: Node, event: InputEvent, _shape_idx: i
 				if dragged_card and dragged_card.global_position.x > 490:
 					equip_mini_card(dragged_card)
 				dragging = false
-				align_mini_cards()
-				await get_tree().create_timer(.1).timeout # Prevents drawing minicard when hovering over another card
+				var return_tween: Tween = align_mini_cards()
+				start_drag_return_select_cooldown(return_tween)
+				await get_tree().create_timer(0.1).timeout # Prevents drawing minicard when hovering over another card
 				dragged_card = null
-				
+
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if event.position.distance_to(click_pos) > DRAG_THRESHOLD:
 			dragging = true
 			dragged_card = mini_card
-			
+			dragged_card.deselect()
 
-func _on_mini_card_mouse_entered(mini_card : MiniCard) -> void:
-	if dragging or mini_card.used:
+
+func _on_mini_card_mouse_entered(mini_card: MiniCard) -> void:
+	if dragging or select_on_cooldown or mini_card.used:
 		return
-	
-	for card : MiniCard in get_tree().get_nodes_in_group("mini_cards"):
+
+	for card: MiniCard in get_tree().get_nodes_in_group("mini_cards"):
 		card.deselect()
 	mini_card.select()
 	
@@ -677,28 +719,34 @@ func _on_weapon_weapon_used(_weapon : Weapon) -> void:
 	enemies = get_tree().get_nodes_in_group("enemies")
 	
 	# If all weapons have been used
-	if mini_cards.all(func(n : MiniCard) -> bool: return n.used) or mini_cards.size() == 0:
+	if mini_cards.all(func(n: MiniCard) -> bool: return n.used) or mini_cards.is_empty():
 		attacks = 0
 		#await get_tree().create_timer(0.3).timeout # Allow turnclock to adjust
 		initiate_combat() # Resolves combat with defend
 		return
 		
 	# Chaining
-	if chaining and !enemies[0].is_dead:
+	var active_enemies: Array = enemies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and not e.is_dead)
+	if chaining and not active_enemies.is_empty():
 		# Sort minis by order in player armory
 		mini_cards.sort_custom(func(a: MiniCard, b: MiniCard) -> bool: \
 			return a.global_position.x < b.global_position.x)
 			
-		var sorted_unused : Array = mini_cards.filter(func(e : MiniCard) -> bool: return !e.used)
+		var sorted_unused: Array = mini_cards.filter(func(e: MiniCard) -> bool: return not e.used)
 		sorted_unused.erase(mini_equipped)
-		var next_mini : MiniCard = sorted_unused[0]
-		
-		equip_mini_card(next_mini)
-		
-		await get_tree().create_timer(0.3).timeout # Allow turnclock to adjust
-		initiate_combat()
+		if not sorted_unused.is_empty():
+			var next_mini: MiniCard = sorted_unused[0]
+			equip_mini_card(next_mini)
+			await get_tree().create_timer(0.3).timeout # Allow turnclock to adjust
+			initiate_combat()
+		else:
+			await weapon_pause()
+			chaining = false
+			pause_input = false
+			equip_mini_card(null)
 	else:
 		await weapon_pause()
+		chaining = false
 		pause_input = false
 		equip_mini_card(null)
 	
