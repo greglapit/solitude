@@ -197,16 +197,21 @@ func initiate_combat() -> void:
 		return
 	else:
 		var target : Enemy = enemies[0]
+		var was_disabled : bool = target.attack_disabled
 		combat_data = target.attack(null, combat_data)
 		for weapon : Weapon in player_weapons.values():
 			weapon.combat_data = combat_data
 		if target.animation_player.current_animation.contains("attack"):
 			await target.attack_impact
 			player.play("base_defend")
+			_on_weapon_hp_update(combat_data["hp_delta"])
+			await player.anim_finished
 		else:
-			await target.animation_player.animation_finished
-		_on_weapon_hp_update(combat_data["hp_delta"])
-		await player.anim_finished
+			if is_instance_valid(target) and target.animation_player.is_playing():
+				await target.animation_player.animation_finished
+			if was_disabled:
+				await weapon_pause()
+			_on_weapon_hp_update(combat_data["hp_delta"])
 		_on_weapon_combat_fin(null)
 	
 #endregion
