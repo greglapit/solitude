@@ -21,7 +21,9 @@ var hp: int = Globals.hp:
 		hp = value
 var attacks: int = Globals.attacks # Attacks player has left
 var actions: int = Globals.actions # Actions player has left (draw, cut, socket)
-var crits_stored: int = 0 # Number of crits stored
+var crits_stored: int = 0: # Number of crits stored
+	set(value):
+		crits_stored = 3 if crit_infinite else value
 var drawing: bool = false # Turned on when drawing started, off when it ends
 var chaining: bool = false # Turned on when chain attack is occurring
 var pausing_weapons: Array[Weapon] = [] # Weapon pausing chaining for effects to take place
@@ -59,7 +61,11 @@ var curr_round: int = 1
 var max_rounds: int = 5
 
 # DEV TOOLS
-var crit_infinite: bool = true
+var crit_infinite: bool = true:
+	set(value):
+		crit_infinite = value
+		if crit_infinite:
+			crits_stored = 3
 
 @onready var firework_particle: GPUParticles2D = $FireworkGPUParticles2D
 @onready var tatters_particle: GPUParticles2D = $TattersGPUParticles2D # DEPRECATED
@@ -100,6 +106,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	hp = Globals.hp
+	if crit_infinite:
+		crits_stored = 3
 	hands_label.text = "Hands: %d/%d" % [curr_round, max_rounds]
 	Globals.recalculate_rank_weights()
 
@@ -139,9 +147,6 @@ func _process(_delta: float) -> void:
 			dragged_card.deselect()
 			dragged_card.z_index = 12
 			dragged_card.position = get_global_mouse_position()
-
-	if crit_infinite:
-		crits_stored = 3
 
 #endregion
 
