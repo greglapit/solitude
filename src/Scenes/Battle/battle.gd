@@ -24,6 +24,7 @@ var crits_stored: int = 0 # Number of crits stored
 var drawing: bool = false # Turned on when drawing started, off when it ends
 var chaining: bool = false # Turned on when chain attack is occurring
 var pausing_weapons: Array[Weapon] = [] # Weapon pausing chaining for effects to take place
+var tatter_tween: Tween # Tween for animating tatter count cleanly
 var combat_data: Dictionary = {
 	"hp_delta": 0,
 	"durability_delta": 0,
@@ -415,24 +416,30 @@ func update_turn_clock() -> void:
 
 
 func update_tatters() -> void:
-	var updating_tatters: bool = true
-	while updating_tatters:
-		var prev_tat_count: int = int(tatter_count_label.text)
-		if not Globals.inventory.has("tatter"):
-			tatter_count.hide()
-			updating_tatters = false
-			return
+	if not Globals.inventory.has("tatter"):
+		tatter_count.hide()
+		return
 
-		var curr_tat_count: int = Globals.inventory["tatter"].count
+	tatter_count.show()
+	var target_count: int = Globals.inventory["tatter"].count
+	var current_displayed: int = int(tatter_count_label.text) if tatter_count_label.text.is_valid_int() else 0
 
-		tatter_count.show()
+	if tatter_tween and tatter_tween.is_valid():
+		tatter_tween.kill()
 
-		if prev_tat_count == curr_tat_count:
-			updating_tatters = false
-			return
+	if current_displayed == target_count:
+		tatter_count_label.text = str(target_count)
+		return
 
-		tatter_count_label.text = "%.0f" % move_toward(prev_tat_count, curr_tat_count, 1)
-		await get_tree().create_timer(0.1).timeout
+	var duration: float = clampf(absi(target_count - current_displayed) * 0.05, 0.1, 0.5)
+	tatter_tween = create_tween()
+	tatter_tween.tween_method(
+			func(val: int) -> void:
+					tatter_count_label.text = str(val),
+			current_displayed,
+			target_count,
+			duration
+	)
 
 #endregion
 
