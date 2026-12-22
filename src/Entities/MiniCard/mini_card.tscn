@@ -82,6 +82,18 @@ tracks/5/keys = {
 "update": 0,
 "values": [Color(0.7019608, 0.21960784, 0.19215687, 1)]
 }
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("CollisionShape2D/Sprite2D:frame")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
 
 [sub_resource type="Animation" id="Animation_etsk7"]
 resource_name = "break"
@@ -299,7 +311,6 @@ shape = SubResource("RectangleShape2D_80ril")
 position = Vector2(-0.5, -0.25)
 texture = ExtResource("1_80ril")
 hframes = 32
-frame = 27
 
 [node name="Labels" type="Control" parent="CollisionShape2D" unique_id=899950472]
 layout_mode = 3

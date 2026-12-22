@@ -1113,6 +1113,7 @@ frame_progress = 1.0
 libraries/ = SubResource("AnimationLibrary_l7k1a")
 
 [connection signal="timeout" from="SpamTimer" to="." method="_on_spam_timer_timeout"]
+[connection signal="timeout" from="InputFailsafeTimer" to="." method="_on_input_failsafe_timer_timeout"]
 [connection signal="pressed" from="UI/CritButton" to="." method="_on_crit_button_pressed"]
 [connection signal="pressed" from="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2/ChainButton" to="." method="_on_chain_button_pressed"]
 [connection signal="pressed" from="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer/AttackButton" to="." method="_on_attack_button_pressed"]

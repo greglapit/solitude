@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://yknxo23powuu" path="res://Entities/Weapons/10/10_clock_weapon/10_clock_weapon.gd" id="1_x78bh"]
 [ext_resource type="Shader" uid="uid://bwyqkydys3a6y" path="res://Common/Shaders/shockwave.gdshader" id="2_isee5"]
-[ext_resource type="Texture2D" uid="uid://doqvwypsairv4" path="res://z_Archive/8.25/Common/icon.svg" id="3_ikorl"]
 [ext_resource type="Shader" uid="uid://cqoajxowcl1uw" path="res://Common/Shaders/shockwave_warped.gdshader" id="4_ofjvy"]
 [ext_resource type="Texture2D" uid="uid://yk4odrrcvqpd" path="res://Common/icon.svg" id="5_lw5aa"]
 
@@ -249,7 +248,7 @@ script = ExtResource("1_x78bh")
 [node name="WeaponEffects" type="Sprite2D" parent="." unique_id=147622293]
 visible = false
 material = SubResource("ShaderMaterial_cx8fs")
-texture = ExtResource("3_ikorl")
+texture = ExtResource("5_lw5aa")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="WeaponEffects" unique_id=2106792370]
 root_node = NodePath("../..")

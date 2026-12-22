@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://8i3v01dr33le"]
 
 [ext_resource type="Script" uid="uid://d2ymvmplksian" path="res://Entities/Weapons/10/10_base_weapon/10_base_weapon.gd" id="1_f1rei"]
-[ext_resource type="Texture2D" uid="uid://doqvwypsairv4" path="res://z_Archive/8.25/Common/icon.svg" id="2_3wobf"]
+[ext_resource type="Texture2D" uid="uid://yk4odrrcvqpd" path="res://Common/icon.svg" id="2_3wobf"]
 [ext_resource type="Shader" uid="uid://bwyqkydys3a6y" path="res://Common/Shaders/shockwave.gdshader" id="2_ntioq"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cx8fs"]

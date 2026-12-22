@@ -52,7 +52,7 @@ signal free
 	
 static func new_card(_suit : Suits, _rank : int) -> MiniCard:
 	if _suit not in Suits.values() or _rank not in range(1,14):
-		print("Invalid card declaration")
+		push_error("Invalid card declaration")
 		return
 	var card : MiniCard = card_scn.instantiate()
 	card.suit = _suit
