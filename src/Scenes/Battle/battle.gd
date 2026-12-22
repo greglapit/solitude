@@ -5,6 +5,7 @@ signal pause_input_update(val: bool)
 
 const DRAG_THRESHOLD: float = 2.0
 const SELECT_COOLDOWN_DURATION: float = 0.2
+const FAILSAFE_LOCK_TIMEOUT: float = 3.0
 
 # Used internally
 var mini_equipped: MiniCard # Current card player has equipped
@@ -34,6 +35,8 @@ var pause_input: bool = true: # Stops minicard/attack inputs when drawing or att
 	set(value):
 		pause_input_update.emit(value)
 		pause_input = value
+		if not value:
+			locked_idle_duration = 0.0
 var turn_order_flipped: bool = false:
 	set(value):
 		turn_order_flipped = value
@@ -46,6 +49,10 @@ var dragging: bool = false
 var dragged_card: MiniCard = null
 var select_on_cooldown: bool = false
 var select_cooldown_token: int = 0
+
+# Failsafe
+var locked_idle_duration: float = 0.0
+var battle_ending: bool = false
 
 # Presets
 var curr_round: int = 1
@@ -69,6 +76,7 @@ var crit_infinite: bool = true
 @onready var turn_clock: TurnClock = $UI/TurnClock
 @onready var hands_label: Label = $UI/Hands/Label
 @onready var spam_timer: Timer = $SpamTimer
+@onready var input_failsafe_timer: Timer = $InputFailsafeTimer
 @onready var camera: Camera2D = $BattleCamera2D
 @onready var armory_position: Vector2 = $ArmoryPosition.position
 @onready var enemy_target_pos: Vector2 = $EnemyTargetPosition.position
@@ -220,6 +228,7 @@ func end_round() -> void:
 
 
 func end_battle() -> void:
+	battle_ending = true
 	pause_input = true
 	weapons_display.buttons_disable()
 	weapons_display.play("RESET")
@@ -444,6 +453,104 @@ func update_tatters() -> void:
 #endregion
 
 
+# Failsafe Logic
+#-------------------------------------------------------------------------------
+#region
+
+## Returns true if any animations, actions, dialogues, or weapon pauses are currently resolving
+func is_resolving() -> bool:
+	if battle_ending or curr_round > max_rounds:
+		return true
+
+	# Active dialogue balloons in scene
+	for child: Node in get_tree().root.get_children():
+		if child is Balloon:
+			return true
+
+	# Drawing sequence in progress
+	if drawing:
+		return true
+
+	# Weapons display animating (non-idle actions like opening mouth, showing, spinning, etc.)
+	if is_instance_valid(weapons_display) and is_instance_valid(weapons_display.animation_player):
+		var wd_anim: String = weapons_display.animation_player.current_animation
+		if weapons_display.animation_player.is_playing() and not wd_anim.is_empty() and wd_anim != "RESET" and not wd_anim.contains("idle"):
+			return true
+
+	# Weapons pausing combat for visual effects
+	if not pausing_weapons.is_empty():
+		return true
+
+	# Player actively playing an action animation
+	if is_instance_valid(player) and is_instance_valid(player.animation_player):
+		if player.animation_player.is_playing():
+			var p_anim: String = player.animation_player.current_animation
+			if not p_anim.is_empty() and not p_anim.contains("idle") and p_anim != "RESET":
+				return true
+
+	# Active enemies (including dying ones playing "death") playing an action animation
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		if node is Enemy and not node.is_queued_for_deletion():
+			var enemy: Enemy = node as Enemy
+			if is_instance_valid(enemy.animation_player) and enemy.animation_player.is_playing():
+				var e_anim: String = enemy.animation_player.current_animation
+				if not e_anim.is_empty() and not e_anim.contains("idle") and e_anim != "RESET":
+					return true
+
+	# Current weapon effects animation
+	if is_instance_valid(curr_weapon) and is_instance_valid(curr_weapon.animation_player):
+		if curr_weapon.animation_player.is_playing():
+			var w_anim: String = curr_weapon.animation_player.current_animation
+			if not w_anim.is_empty() and w_anim != "RESET":
+				return true
+
+	# Tutorial animation player in TutorialBattle
+	if has_node("AnimationPlayer"):
+		var ap: AnimationPlayer = get_node("AnimationPlayer") as AnimationPlayer
+		if is_instance_valid(ap) and ap.is_playing():
+			var ap_anim: String = ap.current_animation
+			if not ap_anim.is_empty() and ap_anim != "RESET":
+				return true
+
+	return false
+
+
+## Restores player input and resets UI when input has been locked with nothing resolving
+func recover_from_input_lock() -> void:
+	push_warning("Battle failsafe triggered: input was locked (pause_input=true) for %.1fs with nothing resolving. Restoring input." % FAILSAFE_LOCK_TIMEOUT)
+	locked_idle_duration = 0.0
+
+	# Release any locked states
+	drawing = false
+	chaining = false
+	pausing_weapons.clear()
+	if dragging:
+		dragging = false
+		dragged_card = null
+	select_cooldown_token += 1
+	select_on_cooldown = false
+
+	# Restore input
+	pause_input = false
+
+	# Ensure player visual state is idle
+	if curr_weapon:
+		curr_weapon.equip()
+	elif is_instance_valid(player):
+		player.play("base_idle")
+
+	# Re-enable UI elements and recalculate button states
+	weapons_display.buttons_disable(false)
+	update_attack_buttons()
+	update_crit_button()
+	update_turn_clock()
+	align_mini_cards()
+	if curr_weapon and is_instance_valid(mini_equipped):
+		weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
+
+#endregion
+
+
 # Mini Cards Hand Management
 #-------------------------------------------------------------------------------
 #region
@@ -467,7 +574,7 @@ func draw_card(amount: int = 1) -> void:
 	amount = min(amount, available_slots)
 
 	if amount <= 0:
-		push_error("No space to draw")
+		push_warning("No space to draw")
 		drawing = false
 		pause_input = false
 		return
@@ -753,6 +860,20 @@ func _on_mini_card_free(_mini_card: MiniCard) -> void:
 
 func _on_spam_timer_timeout() -> void:
 	pass
+
+
+func _on_input_failsafe_timer_timeout() -> void:
+	if not pause_input:
+		locked_idle_duration = 0.0
+		return
+
+	if is_resolving():
+		locked_idle_duration = 0.0
+		return
+
+	locked_idle_duration += input_failsafe_timer.wait_time
+	if locked_idle_duration >= FAILSAFE_LOCK_TIMEOUT:
+		recover_from_input_lock()
 
 #endregion
 

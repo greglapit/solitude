@@ -112,6 +112,7 @@ func initialize() -> void:
 	pause_input = false
 
 func end_battle() -> void:
+	battle_ending = true
 	equip_mini_card(null)
 	# Break all player cards
 	var mini_cards : Array = get_tree().get_nodes_in_group("mini_cards")
