@@ -40,4 +40,4 @@ func _on_enemy_attack_prevented(enemy : Enemy) -> void:
 		await enemy.animation_player.animation_finished
 		
 	# Continues combat
-	_on_player_anim_finished("defend")
+	_on_player_anim_finished(player_defend_anim)

@@ -24,10 +24,10 @@ extends Node2DScene
 										
 # Used internally
 var mini_equipped : MiniCard						# Current card player has equipped
-var curr_weapon : Weapon:							# String name of player weapon
+var curr_weapon : Weapon:							# Current player weapon
 	set(value):
-		active_weapon(value)
 		curr_weapon = value
+		active_weapon(value)
 var player_weapons : Dictionary						## Rank : Weapon
 var enemies : Array
 var hp : int = Globals.hp:
@@ -121,9 +121,8 @@ func load_armory() -> void:
 		
 		player_weapons[i] = weapon
 
-## Marks weapon as active for purposes of weapon signals. Avoids all weapons activating signals
+## Synchronously marks active weapon for weapon signals to avoid timing races
 func active_weapon(_weapon : Weapon = null) -> void:
-	await get_tree().process_frame
 	for weapon : Weapon in player_weapons.values():
 		weapon.active = false
 	if _weapon:

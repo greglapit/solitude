@@ -116,7 +116,7 @@ func _on_enemy_attack_prevented(enemy : Enemy) -> void:
 		# Continues combat
 		if enemy and enemy.is_dead and !enemies.is_empty() and enemy == enemies[0]:
 			reciprocal_attack = false					# Stops player from sending next hitting enemy2 if enemy died
-		_on_player_anim_finished("defend")
+		_on_player_anim_finished(player_defend_anim)
 
 #func _on_enemy_freed(_enemy : Enemy) -> void:
 	#super(_enemy)
