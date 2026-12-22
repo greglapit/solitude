@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dud4r0auw21yv" path="res://Entities/Weapons/5/5_maw_weapon/5_maw_weapon.gd" id="1_furel"]
 [ext_resource type="Shader" uid="uid://bwyqkydys3a6y" path="res://Common/Shaders/shockwave.gdshader" id="2_eh1kr"]
-[ext_resource type="Texture2D" uid="uid://doqvwypsairv4" path="res://z_Archive/8.25/Common/icon.svg" id="2_furel"]
+[ext_resource type="Texture2D" uid="uid://yk4odrrcvqpd" path="res://Common/icon.svg" id="2_furel"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jicwl"]
 shader = ExtResource("2_eh1kr")
