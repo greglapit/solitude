@@ -85,4 +85,4 @@ func load_save(dict : Dictionary) -> void:
 		set(key, dict[key])
 
 func _ready() -> void:
-	print(world_level)
+	pass

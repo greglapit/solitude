@@ -16,7 +16,8 @@ var loading_in_background : bool = false
 #const starting_scn : PackedScene = preload("res://Scenes/StartCutscene/start_cutscene.tscn")
 #const starting_scn : PackedScene = preload("res://Scenes/Encounters/JoDEncounter/jod_encounter.tscn")
 #const starting_scn : PackedScene = preload("res://Scenes/Encounters/QoDEncounter/qod_encounter.tscn")
-const starting_scn : PackedScene = preload("res://Scenes/Battle/battle.tscn")
+#const starting_scn : PackedScene = preload("res://Scenes/Battle/battle.tscn")
+const starting_scn : PackedScene = preload("res://Scenes/BattleNew/battle_new.tscn")
 #const starting_scn : PackedScene = preload("res://Scenes/TutorialBattle/tutorial_battle.tscn")
 #const starting_scn : PackedScene = preload("res://Scenes/Camp/camp.tscn")
 

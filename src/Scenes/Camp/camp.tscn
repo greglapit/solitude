@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cgu1q4vekhwyk" path="res://Scenes/Camp/Art/rest_button_pressed.png" id="4_toldk"]
 [ext_resource type="Texture2D" uid="uid://cnlsn5uctftri" path="res://Scenes/Camp/Art/memory_button.png" id="5_2w8dv"]
 [ext_resource type="Texture2D" uid="uid://b6mv41by4fupy" path="res://Scenes/Camp/Art/memory_button_pressed.png" id="6_frpnv"]
-[ext_resource type="PackedScene" uid="uid://dpn0wn5vhd8du" path="res://Scenes/Battle/Art/HealthBar/health_bar.tscn" id="7_toldk"]
+[ext_resource type="PackedScene" uid="uid://dpn0wn5vhd8du" path="res://Scenes/Battle/HealthBar/health_bar.tscn" id="7_toldk"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w1dsw"]
 atlas = ExtResource("2_w1dsw")

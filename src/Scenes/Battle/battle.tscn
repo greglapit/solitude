@@ -4,15 +4,15 @@
 [ext_resource type="Script" uid="uid://bvnir8m4dq0uv" path="res://Scenes/Battle/battle.gd" id="1_o8bsx"]
 [ext_resource type="Texture2D" uid="uid://cmbcyj88a71q5" path="res://Scenes/Battle/Art/game_background.png" id="1_wqxgi"]
 [ext_resource type="PackedScene" uid="uid://bewmpgn4nhlxk" path="res://Entities/Player/player.tscn" id="2_3qw02"]
-[ext_resource type="PackedScene" uid="uid://dhcp5xhhbvfsa" path="res://Scenes/Battle/Art/WeaponDisplay/weapon_display.tscn" id="2_en5gs"]
-[ext_resource type="PackedScene" uid="uid://dpn0wn5vhd8du" path="res://Scenes/Battle/Art/HealthBar/health_bar.tscn" id="3_en5gs"]
-[ext_resource type="PackedScene" uid="uid://dqstcqwmyk61d" path="res://Scenes/Battle/Art/AttackButtons/crit_button.tscn" id="4_11mmy"]
-[ext_resource type="Texture2D" uid="uid://fni0n8450q3x" path="res://Scenes/Battle/Art/AttackButtons/Art/button_background.png" id="4_17ekq"]
-[ext_resource type="Texture2D" uid="uid://dab06hwckatf2" path="res://Scenes/Battle/Art/AttackButtons/Art/attack_button_up.png" id="5_rgg0r"]
-[ext_resource type="Texture2D" uid="uid://b2o2xbjprmy24" path="res://Scenes/Battle/Art/AttackButtons/Art/attack_button_down.png" id="6_bch6i"]
-[ext_resource type="Texture2D" uid="uid://nsnsa5s7wqcy" path="res://Scenes/Battle/Art/AttackButtons/Art/chain_button_up.png" id="7_bch6i"]
-[ext_resource type="Texture2D" uid="uid://eb7xsouy7gep" path="res://Scenes/Battle/Art/AttackButtons/Art/chain_button_down.png" id="8_q43bu"]
-[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/Art/TurnClock/turn_clock.tscn" id="11_q43bu"]
+[ext_resource type="PackedScene" uid="uid://dhcp5xhhbvfsa" path="res://Scenes/Battle/WeaponDisplay/weapon_display.tscn" id="2_en5gs"]
+[ext_resource type="PackedScene" uid="uid://dpn0wn5vhd8du" path="res://Scenes/Battle/HealthBar/health_bar.tscn" id="3_en5gs"]
+[ext_resource type="PackedScene" uid="uid://dqstcqwmyk61d" path="res://Scenes/Battle/AttackButtons/crit_button.tscn" id="4_11mmy"]
+[ext_resource type="Texture2D" uid="uid://fni0n8450q3x" path="res://Scenes/Battle/AttackButtons/Art/button_background.png" id="4_17ekq"]
+[ext_resource type="Texture2D" uid="uid://dab06hwckatf2" path="res://Scenes/Battle/AttackButtons/Art/attack_button_up.png" id="5_rgg0r"]
+[ext_resource type="Texture2D" uid="uid://b2o2xbjprmy24" path="res://Scenes/Battle/AttackButtons/Art/attack_button_down.png" id="6_bch6i"]
+[ext_resource type="Texture2D" uid="uid://nsnsa5s7wqcy" path="res://Scenes/Battle/AttackButtons/Art/chain_button_up.png" id="7_bch6i"]
+[ext_resource type="Texture2D" uid="uid://eb7xsouy7gep" path="res://Scenes/Battle/AttackButtons/Art/chain_button_down.png" id="8_q43bu"]
+[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="11_q43bu"]
 [ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://Scenes/Battle/battle_camera_2d.tscn" id="13_ev1ic"]
 [ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="15_ojuhj"]
 [ext_resource type="Script" uid="uid://dmrkev573gsft" path="res://Entities/Items/item_icon.gd" id="16_yds2a"]
@@ -321,8 +321,6 @@ lifetime = 0.75
 one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_yds2a")
-
-[node name="BlankSprite2D" type="Sprite2D" parent="." unique_id=1105036095]
 
 [connection signal="timeout" from="SpamTimer" to="." method="_on_spam_timer_timeout"]
 [connection signal="timeout" from="InputFailsafeTimer" to="." method="_on_input_failsafe_timer_timeout"]

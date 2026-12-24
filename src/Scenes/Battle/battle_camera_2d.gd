@@ -2,7 +2,7 @@ extends Camera2D
 
 @onready var animation_player : AnimationPlayer = $AnimationPlayer
 
-var center_pos : Vector2 = Vector2(320,180)
+var center_pos : Vector2 = Vector2(0,0)
 var shake_strength: float = 0.0
 var shake_fade: float = 10.0
 
@@ -14,7 +14,7 @@ func reset_camera() -> Signal:
 	tween.tween_property(self, "rotation", 0, 0.2) \
 	 .set_trans(Tween.TRANS_SINE)\
 	 .set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "offset", Vector2(320,180), 0.1) \
+	tween.tween_property(self, "offset", center_pos, 0.1) \
 	 .set_trans(Tween.TRANS_SINE)\
 	 .set_ease(Tween.EASE_OUT)
 	return tween.finished
