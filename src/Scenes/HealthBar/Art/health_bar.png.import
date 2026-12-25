@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://twm7rycfxy4q"
-path="res://.godot/imported/progress_bar_fill_ends.png-8a81ac40ee5ae670ca44747c542028ea.ctex"
+uid="uid://md3t6gma7mkc"
+path="res://.godot/imported/health_bar.png-8792b908f35d6724255d65361d0c0fbe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Scenes/Battle/HealthBar/Art/progress_bar_fill_ends.png"
-dest_files=["res://.godot/imported/progress_bar_fill_ends.png-8a81ac40ee5ae670ca44747c542028ea.ctex"]
+source_file="res://Scenes/HealthBar/Art/health_bar.png"
+dest_files=["res://.godot/imported/health_bar.png-8792b908f35d6724255d65361d0c0fbe.ctex"]
 
 [params]
 

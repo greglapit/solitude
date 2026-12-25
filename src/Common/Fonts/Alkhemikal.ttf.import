@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://do7a0xcp3qcw1"
-path="res://.godot/imported/Alkhemikal.ttf-a04b2981ae80582e71a36d186a64b601.fontdata"
+path="res://.godot/imported/Alkhemikal.ttf-1d60d6ddb49a2ac01d5bd51cf11ec91c.fontdata"
 
 [deps]
 
-source_file="res://Common/Alkhemikal.ttf"
-dest_files=["res://.godot/imported/Alkhemikal.ttf-a04b2981ae80582e71a36d186a64b601.fontdata"]
+source_file="res://Common/Fonts/Alkhemikal.ttf"
+dest_files=["res://.godot/imported/Alkhemikal.ttf-1d60d6ddb49a2ac01d5bd51cf11ec91c.fontdata"]
 
 [params]
 

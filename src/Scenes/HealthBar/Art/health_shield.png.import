@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i0jum5od7m4a"
-path="res://.godot/imported/progress_bar_shield.png-eb9129e5baa604faeb1eb0d0bd8f2668.ctex"
+uid="uid://uq7ibhun0qhr"
+path="res://.godot/imported/health_shield.png-9c331f72a0de6684e70fec17a3775550.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Scenes/Battle/HealthBar/Art/progress_bar_shield.png"
-dest_files=["res://.godot/imported/progress_bar_shield.png-eb9129e5baa604faeb1eb0d0bd8f2668.ctex"]
+source_file="res://Scenes/HealthBar/Art/health_shield.png"
+dest_files=["res://.godot/imported/health_shield.png-9c331f72a0de6684e70fec17a3775550.ctex"]
 
 [params]
 

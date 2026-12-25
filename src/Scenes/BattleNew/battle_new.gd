@@ -180,11 +180,6 @@ func sort_cards_by_position(cards: Array) -> void:
 	)
 
 
-## Determines if a dragged card position is over the weapon display drop zone
-func is_over_weapon_display(pos: Vector2) -> bool:
-	return pos.x > 490
-
-
 ## Connects standard interaction and lifecycle signals for a MiniCard
 func connect_mini_card_signals(mini_card: MiniCard) -> void:
 	mini_card.input_event.connect(_on_mini_card_input_event.bind(mini_card))
@@ -850,9 +845,6 @@ func _on_mini_card_input_event(_viewport: Node, event: InputEvent, _shape_idx: i
 				spam_timer.wait_time = 0.5
 				spam_timer.start()
 			else:
-				# Equips if dragged over weapons display
-				if dragged_card and is_over_weapon_display(dragged_card.global_position):
-					equip_mini_card(dragged_card)
 				dragging = false
 				var return_tween: Tween = align_mini_cards()
 				start_drag_return_select_cooldown(return_tween)

@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://c1tn6nqluw762"]
+
+[ext_resource type="FontFile" uid="uid://do7a0xcp3qcw1" path="res://Common/Fonts/Alkhemikal.ttf" id="1_c5w1e"]
+
+[resource]
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/fonts/font = ExtResource("1_c5w1e")
