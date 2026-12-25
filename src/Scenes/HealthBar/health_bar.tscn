@@ -85,6 +85,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_hs1ff")
 script = ExtResource("2_jiigs")
 
@@ -126,7 +127,7 @@ visible = false
 position = Vector2(0, 2)
 sprite_frames = SubResource("SpriteFrames_wx1ge")
 autoplay = "default"
-frame_progress = 0.09433369
+frame_progress = 0.7359595
 centered = false
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1137695023]

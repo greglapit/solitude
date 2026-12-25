@@ -148,7 +148,40 @@ theme_override_fonts/font = ExtResource("3_w6i4q")
 text = "HANDS: XX/XX"
 horizontal_alignment = 1
 
-[node name="HealthBar" parent="UI" unique_id=459755135 groups=["UI"] instance=ExtResource("5_w6i4q")]
+[node name="BottomLeftUI" type="VBoxContainer" parent="UI" unique_id=1148080495]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -228.0
+offset_top = -77.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="MiniCardContainer" type="Control" parent="UI/BottomLeftUI" unique_id=825787941]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MiniCard" parent="UI/BottomLeftUI/MiniCardContainer" unique_id=2109561850 instance=ExtResource("10_ofl7g")]
+position = Vector2(84, 22)
+
+[node name="MiniCard2" parent="UI/BottomLeftUI/MiniCardContainer" unique_id=2062924338 instance=ExtResource("10_ofl7g")]
+position = Vector2(114, 22)
+
+[node name="MiniCard3" parent="UI/BottomLeftUI/MiniCardContainer" unique_id=436809405 instance=ExtResource("10_ofl7g")]
+position = Vector2(144, 22)
+
+[node name="MiniCard4" parent="UI/BottomLeftUI/MiniCardContainer" unique_id=637666357 instance=ExtResource("10_ofl7g")]
+position = Vector2(144, 22)
+
+[node name="MiniCard5" parent="UI/BottomLeftUI/MiniCardContainer" unique_id=1126515776 instance=ExtResource("10_ofl7g")]
+position = Vector2(144, 22)
+
+[node name="HealthBar" parent="UI/BottomLeftUI" unique_id=459755135 instance=ExtResource("5_w6i4q")]
+layout_mode = 2
 
 [node name="Background" type="Sprite2D" parent="." unique_id=913336189]
 texture = ExtResource("3_uu5j5")
@@ -158,9 +191,6 @@ texture = ExtResource("3_uu5j5")
 [node name="Player" parent="." unique_id=832279553 instance=ExtResource("17_34pf4")]
 z_index = 10
 position = Vector2(-4, 52)
-
-[node name="ArmoryPosition" type="Marker2D" parent="." unique_id=825787940]
-position = Vector2(233, 104)
 
 [node name="EnemyTargetPosition" type="Marker2D" parent="." unique_id=594326017]
 position = Vector2(0, -80)
@@ -210,12 +240,6 @@ lifetime = 0.75
 one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_yds2a")
-
-[node name="MiniCard" parent="." unique_id=2109561850 instance=ExtResource("10_ofl7g")]
-
-[node name="MiniCard2" parent="." unique_id=2102562531 instance=ExtResource("10_ofl7g")]
-
-[node name="MiniCard3" parent="." unique_id=666237332 instance=ExtResource("10_ofl7g")]
 
 [connection signal="timeout" from="SpamTimer" to="." method="_on_spam_timer_timeout"]
 [connection signal="timeout" from="InputFailsafeTimer" to="." method="_on_input_failsafe_timer_timeout"]

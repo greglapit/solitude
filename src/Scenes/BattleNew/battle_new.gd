@@ -2,7 +2,7 @@ extends Node2DScene
 
 signal pause_input_update(val: bool)
 
-const DRAG_THRESHOLD: float = 2.0
+const DRAG_THRESHOLD: float = 1.0
 const SELECT_COOLDOWN_DURATION: float = 0.2
 const FAILSAFE_LOCK_TIMEOUT: float = 3.0
 
@@ -46,10 +46,13 @@ var enemy_just_attacked: bool = false
 
 # MiniCard dragging and equipping
 var click_pos: Vector2 = Vector2.ZERO
+var drag_offset: Vector2 = Vector2.ZERO
+var pressed_card: MiniCard = null
 var dragging: bool = false
 var dragged_card: MiniCard = null
 var select_on_cooldown: bool = false
 var select_cooldown_token: int = 0
+var align_cards_tween: Tween = null
 
 # Failsafe
 var locked_idle_duration: float = 0.0
@@ -71,7 +74,7 @@ var crit_infinite: bool = true:
 
 @onready var player: Player = $Player
 @onready var weapons_display: WeaponDisplay = get_node_or_null("UI/WeaponDisplay") as WeaponDisplay
-@onready var health_bar: PanelContainer = get_node_or_null("UI/HealthBar") as PanelContainer
+@onready var health_bar: PanelContainer = get_node_or_null("UI/BottomLeftUI/HealthBar") as PanelContainer
 @onready var tatter_count: Control = get_node_or_null("UI/TatterCount") as Control
 @onready var tatter_count_label: Label = get_node_or_null("UI/TatterCount/MarginContainer/PanelContainer/HBoxContainer/TatterLabel") as Label
 @onready var chain_button: TextureButton = get_node_or_null("UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2/ChainButton") as TextureButton
@@ -83,7 +86,7 @@ var crit_infinite: bool = true:
 @onready var spam_timer: Timer = $SpamTimer
 @onready var input_failsafe_timer: Timer = $InputFailsafeTimer
 @onready var camera: Camera2D = $BattleCamera2D
-@onready var armory_position: Vector2 = $ArmoryPosition.position
+@onready var mini_card_container: Control = $UI/BottomLeftUI/MiniCardContainer
 @onready var enemy_target_pos_node: Marker2D = $EnemyTargetPosition
 @onready var enemy_positions: Array[Vector2] = get_enemy_positions()
 
@@ -105,8 +108,42 @@ func _ready() -> void:
 
 	load_armory()
 	load_weapons_display()
+	if is_instance_valid(mini_card_container):
+		mini_card_container.resized.connect(_on_mini_card_container_resized)
 	equip_mini_card(null)
+	align_mini_cards.call_deferred(false)
 	update_tatters()
+	
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(pressed_card):
+		pressed_card = null
+		return
+
+	if pause_input or pressed_card.used:
+		pressed_card = null
+		dragging = false
+		dragged_card = null
+		return
+
+	if event is InputEventMouseMotion:
+		var mouse_pos: Vector2 = get_viewport().get_mouse_position()
+		if not dragging and mouse_pos.distance_to(click_pos) >= DRAG_THRESHOLD:
+			dragging = true
+			dragged_card = pressed_card
+			dragged_card.deselect()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		var released_card: MiniCard = pressed_card
+		pressed_card = null
+		if not dragging:
+			equip_mini_card(released_card)
+			spam_timer.wait_time = 0.5
+			spam_timer.start()
+		else:
+			dragging = false
+			dragged_card = null
+			var return_tween: Tween = align_mini_cards()
+			start_drag_return_select_cooldown(return_tween)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -132,13 +169,14 @@ func _process(_delta: float) -> void:
 		# Failsafe to stop dragging when not holding button
 		if not Input.is_action_pressed("left_click"):
 			dragging = false
+			pressed_card = null
 			var return_tween: Tween = align_mini_cards()
 			start_drag_return_select_cooldown(return_tween)
 			dragged_card = null
 		else:
 			dragged_card.deselect()
 			dragged_card.z_index = 12
-			dragged_card.position = get_global_mouse_position()
+			dragged_card.position = mini_card_container.get_local_mouse_position() + drag_offset
 
 #endregion
 
@@ -180,6 +218,16 @@ func sort_cards_by_position(cards: Array) -> void:
 	)
 
 
+## Returns the center of MiniCardContainer in its local coordinates
+func get_armory_center() -> Vector2:
+	var target_size: Vector2 = mini_card_container.size
+	if target_size.x <= 0.0 and is_instance_valid(health_bar):
+		target_size.x = health_bar.get_combined_minimum_size().x
+	if target_size.y <= 0.0:
+		target_size.y = mini_card_container.custom_minimum_size.y
+	return target_size * 0.5
+
+
 ## Connects standard interaction and lifecycle signals for a MiniCard
 func connect_mini_card_signals(mini_card: MiniCard) -> void:
 	mini_card.input_event.connect(_on_mini_card_input_event.bind(mini_card))
@@ -212,9 +260,14 @@ func connect_enemy_signals(enemy: Enemy) -> void:
 
 func initialize() -> void:
 	spawn_enemy(3)
+	
 	if is_instance_valid(weapons_display) and is_instance_valid(weapons_display.animation_player):
 		weapons_display.animation_player.play("joker_show")
 		await weapons_display.animation_player.animation_finished
+		
+	for card: MiniCard in get_hand_cards():
+		connect_mini_card_signals(card)
+	
 	pause_input = false
 
 
@@ -538,8 +591,9 @@ func recover_from_input_lock() -> void:
 	drawing = false
 	chaining = false
 	pausing_weapons.clear()
-	if dragging:
+	if dragging or pressed_card:
 		dragging = false
+		pressed_card = null
 		dragged_card = null
 	select_cooldown_token += 1
 	select_on_cooldown = false
@@ -573,8 +627,8 @@ func recover_from_input_lock() -> void:
 ## Spawn card. ONLY USE WHEN LOADING SAVE. NO CHECKS FOR GOING OVER LIMIT
 func spawn_card(mini_data: Dictionary) -> void:
 	var mini_card: MiniCard = MiniCard.new_random_card(Globals.armory.keys())
-	mini_card.position = armory_position
-	add_child(mini_card)
+	mini_card.position = get_armory_center()
+	mini_card_container.add_child(mini_card)
 
 	Globals.assign_vars_from_dict(mini_card, mini_data)
 	mini_card.update_visuals()
@@ -596,9 +650,9 @@ func draw_card(amount: int = 1) -> void:
 
 	for i: int in range(amount):
 		var mini_card: MiniCard = MiniCard.new_random_card(Globals.armory.keys())
-		mini_card.position = armory_position
+		mini_card.position = get_armory_center()
 		mini_card.visible = false
-		add_child(mini_card)
+		mini_card_container.add_child(mini_card)
 
 		# Equips only first one
 		if i == 0:
@@ -608,6 +662,10 @@ func draw_card(amount: int = 1) -> void:
 
 
 func align_mini_cards(tweening: bool = true) -> Tween:
+	if align_cards_tween and align_cards_tween.is_valid():
+		align_cards_tween.kill()
+	align_cards_tween = null
+
 	var spacing: float = 30.0
 	var mini_cards: Array[MiniCard] = get_hand_cards()
 	var num_cards: int = mini_cards.size()
@@ -615,15 +673,17 @@ func align_mini_cards(tweening: bool = true) -> Tween:
 		return null
 
 	var half: float = (num_cards - 1) / 2.0
+	var armory_center: Vector2 = get_armory_center()
 	var positions: Array[Vector2] = []
 
 	sort_cards_by_position(mini_cards)
 
 	for i: int in range(num_cards):
 		var offset_x: float = (i - half) * spacing
-		positions.append(armory_position + Vector2(offset_x, 0))
+		positions.append(armory_center + Vector2(offset_x, 0))
 
 	var tween: Tween = create_tween().set_parallel(true) if tweening else null
+	align_cards_tween = tween
 	for i: int in range(num_cards):
 		if mini_cards[i] != mini_equipped:
 			mini_cards[i].visible = true
@@ -633,7 +693,7 @@ func align_mini_cards(tweening: bool = true) -> Tween:
 					.set_trans(Tween.TRANS_SINE) \
 					.set_ease(Tween.EASE_OUT)
 		else:
-			mini_cards[i].global_position = positions[i]
+			mini_cards[i].position = positions[i]
 	return tween
 
 
@@ -662,7 +722,7 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 			if not mini_cards.is_empty():
 				mini_equipped.position = mini_cards.back().position + Vector2(30, 0)
 			else:
-				mini_equipped.position = armory_position
+				mini_equipped.position = get_armory_center()
 			mini_equipped.visible = true
 			mini_equipped.add_to_group("mini_cards")
 		mini_card.play("equip")
@@ -674,7 +734,7 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 		curr_weapon = null
 
 		if mini_equipped:
-			mini_equipped.position = armory_position + (Vector2(30, 0) * get_hand_cards().size())
+			mini_equipped.position = get_armory_center() + (Vector2(30, 0) * get_hand_cards().size())
 			mini_equipped.visible = true
 			mini_equipped.queue("spawn")
 			mini_equipped.add_to_group("mini_cards")
@@ -829,33 +889,17 @@ func _on_mini_card_input_event(_viewport: Node, event: InputEvent, _shape_idx: i
 	if not spam_timer.is_stopped() or pause_input or mini_card.used:
 		return
 
-	if dragged_card and mini_card != dragged_card:
+	if pressed_card or dragged_card:
 		return
 
 	if event is InputEventMouseButton \
-			and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			click_pos = event.position
-			dragging = false
-			dragged_card = null
-		else:
-			# Letting go of mouse button. If you were dragging or not
-			if not dragging:
-				equip_mini_card(mini_card)
-				spam_timer.wait_time = 0.5
-				spam_timer.start()
-			else:
-				dragging = false
-				var return_tween: Tween = align_mini_cards()
-				start_drag_return_select_cooldown(return_tween)
-				await get_tree().create_timer(0.1).timeout # Prevents drawing minicard when hovering over another card
-				dragged_card = null
-
-	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		if event.position.distance_to(click_pos) > DRAG_THRESHOLD:
-			dragging = true
-			dragged_card = mini_card
-			dragged_card.deselect()
+			and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.pressed:
+		click_pos = get_viewport().get_mouse_position()
+		drag_offset = mini_card.position - mini_card_container.get_local_mouse_position()
+		pressed_card = mini_card
+		dragging = false
+		dragged_card = null
 
 
 func _on_mini_card_mouse_entered(mini_card: MiniCard) -> void:
@@ -883,6 +927,11 @@ func _on_mini_card_free(_mini_card: MiniCard) -> void:
 	if _mini_card == mini_equipped and not chaining:
 		await player.anim_finished
 		equip_mini_card(null)
+
+
+func _on_mini_card_container_resized() -> void:
+	if not dragging and not drawing and not chaining:
+		align_mini_cards(false)
 
 
 func _on_spam_timer_timeout() -> void:
