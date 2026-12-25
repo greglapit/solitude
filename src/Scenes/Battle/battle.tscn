@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://cmbcyj88a71q5" path="res://Scenes/Battle/Art/game_background.png" id="1_wqxgi"]
 [ext_resource type="PackedScene" uid="uid://bewmpgn4nhlxk" path="res://Entities/Player/player.tscn" id="2_3qw02"]
 [ext_resource type="PackedScene" uid="uid://dhcp5xhhbvfsa" path="res://Scenes/Battle/WeaponDisplay/weapon_display.tscn" id="2_en5gs"]
-[ext_resource type="PackedScene" uid="uid://dpn0wn5vhd8du" path="res://Scenes/Battle/HealthBar/health_bar.tscn" id="3_en5gs"]
 [ext_resource type="PackedScene" uid="uid://dqstcqwmyk61d" path="res://Scenes/Battle/AttackButtons/crit_button.tscn" id="4_11mmy"]
 [ext_resource type="Texture2D" uid="uid://fni0n8450q3x" path="res://Scenes/Battle/AttackButtons/Art/button_background.png" id="4_17ekq"]
 [ext_resource type="Texture2D" uid="uid://dab06hwckatf2" path="res://Scenes/Battle/AttackButtons/Art/attack_button_up.png" id="5_rgg0r"]
@@ -27,7 +26,9 @@ shader = ExtResource("1_c8wje")
 shader_parameter/radius = 1.0
 shader_parameter/speed = 10.0
 shader_parameter/effect_color = Color(0.251, 0, 0, 1)
-shader_parameter/pixelate_amount = 40
+shader_parameter/threshold = 0.5
+shader_parameter/opacity = 1.0
+shader_parameter/pixel_size = 2.0
 shader_parameter/NumDivisions = 32
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ev1ic"]
@@ -207,9 +208,6 @@ layout_mode = 2
 text = "ATTACK [V]"
 
 [node name="WeaponDisplay" parent="UI" unique_id=2124456606 groups=["UI"] instance=ExtResource("2_en5gs")]
-
-[node name="HealthBar" parent="UI" unique_id=913688278 groups=["UI"] instance=ExtResource("3_en5gs")]
-offset_right = 157.0
 
 [node name="TatterCount" type="Control" parent="UI" unique_id=1252679269]
 layout_mode = 3

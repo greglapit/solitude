@@ -88,6 +88,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_hs1ff")
 script = ExtResource("2_jiigs")
+bar_width = 130.0
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=727605653]
 layout_mode = 2
@@ -104,17 +105,21 @@ theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 3
 
-[node name="BarBackground" type="TextureRect" parent="HBoxContainer/MarginContainer" unique_id=1137695021]
+[node name="BarBackground" type="NinePatchRect" parent="HBoxContainer/MarginContainer" unique_id=1137695021]
+custom_minimum_size = Vector2(130, 15)
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("4_rtyux")
-stretch_mode = 2
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
 
 [node name="BarFill" type="NinePatchRect" parent="HBoxContainer/MarginContainer/BarBackground" unique_id=1137695022]
 layout_mode = 0
 offset_left = 2.0
 offset_top = 2.0
-offset_right = 145.0
+offset_right = 128.0
 offset_bottom = 13.0
 texture = ExtResource("5_bh56q")
 patch_margin_left = 2
@@ -125,9 +130,10 @@ patch_margin_bottom = 2
 [node name="Shield" type="AnimatedSprite2D" parent="HBoxContainer/MarginContainer" unique_id=482922892]
 visible = false
 position = Vector2(0, 2)
+scale = Vector2(0.88435376, 1)
 sprite_frames = SubResource("SpriteFrames_wx1ge")
 autoplay = "default"
-frame_progress = 0.7359595
+frame_progress = 0.8061574
 centered = false
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1137695023]

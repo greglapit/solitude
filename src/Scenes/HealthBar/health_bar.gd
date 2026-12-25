@@ -1,16 +1,26 @@
+@tool
 class_name HealthBarNew
 extends PanelContainer
 
 # Intended only to display visual health values, not keep track of health.
 
-const BAR_MAX_WIDTH: float = 143.0
+const BAR_HEIGHT: float = 15.0
+const BAR_PADDING_X: float = 2.0
 const BAR_MIN_WIDTH: float = 4.0
+const SHIELD_BASE_WIDTH: float = 147.0
 const WIGGLE_AMT: float = 1.0
+
+@export var bar_width: float = 147.0:
+	set(value):
+		bar_width = maxf(value, BAR_MIN_WIDTH + BAR_PADDING_X * 2.0)
+		if is_node_ready():
+			apply_bar_width()
 
 var bar_value: float = 100.0
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var nums: Label = $HBoxContainer/Label
+@onready var bar_bg: NinePatchRect = $HBoxContainer/MarginContainer/BarBackground
 @onready var bar_fill: NinePatchRect = $HBoxContainer/MarginContainer/BarBackground/BarFill
 @onready var shield: AnimatedSprite2D = $HBoxContainer/MarginContainer/Shield
 
@@ -18,10 +28,31 @@ var bar_value: float = 100.0
 # === Built In =================================================================
 
 func _ready() -> void:
+	apply_bar_width()
+	if Engine.is_editor_hint():
+		set_bar_value(100.0)
+		return
 	display_hp(Globals.hp)
 
 
 # === Custom Methods ===========================================================
+
+## Returns the maximum pixel width for the inner fill bar.
+func get_bar_max_width() -> float:
+	return maxf(bar_width - BAR_PADDING_X * 2.0, BAR_MIN_WIDTH)
+
+
+## Applies bar_width to the background, fill, and shield overlay.
+func apply_bar_width() -> void:
+	if is_instance_valid(bar_bg):
+		bar_bg.custom_minimum_size = Vector2(bar_width, BAR_HEIGHT)
+		bar_bg.size = Vector2(bar_width, BAR_HEIGHT)
+
+	if is_instance_valid(shield):
+		shield.scale.x = bar_width / SHIELD_BASE_WIDTH
+
+	set_bar_value(bar_value)
+
 
 ## Health is scaled out of 100 as a percentage of max_health while keeping rounded bar ends.
 func display_hp(health: int, max_health: int = Globals.max_hp) -> void:
@@ -51,8 +82,10 @@ func set_bar_value(value: float) -> void:
 		return
 
 	bar_fill.visible = true
-	var fill_width: float = roundf((bar_value / 100.0) * BAR_MAX_WIDTH)
-	bar_fill.size.x = clampf(fill_width, BAR_MIN_WIDTH, BAR_MAX_WIDTH)
+	var max_fill_width: float = get_bar_max_width()
+	var fill_width: float = roundf((bar_value / 100.0) * max_fill_width)
+	bar_fill.offset_left = BAR_PADDING_X
+	bar_fill.size.x = clampf(fill_width, BAR_MIN_WIDTH, max_fill_width)
 
 
 ## Toggles optional shield overlay if present in the scene.

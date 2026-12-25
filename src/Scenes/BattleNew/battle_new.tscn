@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" uid="uid://8i2gegglf8yx" path="res://Scenes/BattleNew/Art/background.png" id="3_uu5j5"]
 [ext_resource type="FontFile" uid="uid://do7a0xcp3qcw1" path="res://Common/Fonts/Alkhemikal.ttf" id="3_w6i4q"]
 [ext_resource type="PackedScene" uid="uid://bc1axq7elqf3" path="res://Scenes/HealthBar/health_bar.tscn" id="5_w6i4q"]
+[ext_resource type="Texture2D" uid="uid://d28h0a8vthfyb" path="res://Scenes/BattleNew/Buttons/Art/red_button.png" id="7_mun7n"]
+[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
+[ext_resource type="Texture2D" uid="uid://bxtfa2cs87gg0" path="res://Scenes/BattleNew/Buttons/Art/blue_button.png" id="8_sdmf2"]
 [ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="10_jd38g"]
 [ext_resource type="PackedScene" uid="uid://bbuv41jwgctxt" path="res://Entities/MiniCard/mini_card.tscn" id="10_ofl7g"]
 [ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="15_gnsnm"]
@@ -29,6 +32,22 @@ texture_margin_left = 5.0
 texture_margin_top = 5.0
 texture_margin_right = 8.0
 texture_margin_bottom = 5.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jiigs"]
+atlas = ExtResource("7_mun7n")
+region = Rect2(0, 0, 91, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4frvv"]
+atlas = ExtResource("7_mun7n")
+region = Rect2(91, 0, 91, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sdmf2"]
+atlas = ExtResource("8_sdmf2")
+region = Rect2(0, 0, 91, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5e6vv"]
+atlas = ExtResource("8_sdmf2")
+region = Rect2(91, 0, 91, 23)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ev1ic"]
 
@@ -154,7 +173,6 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -228.0
 offset_top = -77.0
 grow_horizontal = 0
 grow_vertical = 0
@@ -182,6 +200,33 @@ position = Vector2(144, 22)
 
 [node name="HealthBar" parent="UI/BottomLeftUI" unique_id=459755135 instance=ExtResource("5_w6i4q")]
 layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="BottomCenterUI" type="HBoxContainer" parent="UI" unique_id=583966522]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -40.0
+offset_right = 48.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="AttackButton" type="TextureButton" parent="UI/BottomCenterUI" unique_id=709648291]
+layout_mode = 2
+size_flags_vertical = 0
+texture_normal = SubResource("AtlasTexture_jiigs")
+texture_pressed = SubResource("AtlasTexture_4frvv")
+
+[node name="ChainButton" type="TextureButton" parent="UI/BottomCenterUI" unique_id=1391357422]
+layout_mode = 2
+size_flags_vertical = 0
+texture_normal = SubResource("AtlasTexture_sdmf2")
+texture_pressed = SubResource("AtlasTexture_5e6vv")
+
+[node name="TurnClock" parent="UI" unique_id=1006848891 instance=ExtResource("7_xhtlo")]
 
 [node name="Background" type="Sprite2D" parent="." unique_id=913336189]
 texture = ExtResource("3_uu5j5")
