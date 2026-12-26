@@ -82,13 +82,13 @@ theme_override_constants/separation = 2
 alignment = 1
 script = ExtResource("1_q5kri")
 
-[node name="CritSlot3" type="Control" parent="." unique_id=917302571]
+[node name="Pip3" type="Control" parent="." unique_id=917302571]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="CritIndicator3" type="AnimatedSprite2D" parent="CritSlot3" unique_id=397486076]
+[node name="Pip3" type="AnimatedSprite2D" parent="Pip3" unique_id=397486076]
 position = Vector2(5, 5)
 sprite_frames = SubResource("SpriteFrames_wmv4r")
 animation = &"gain"
@@ -102,12 +102,12 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 alignment = 1
 
-[node name="CritSlot2" type="Control" parent="HBoxContainer" unique_id=1113051293]
+[node name="Pip2" type="Control" parent="HBoxContainer" unique_id=1113051293]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="CritIndicator2" type="AnimatedSprite2D" parent="HBoxContainer/CritSlot2" unique_id=1291420497]
+[node name="Pip2" type="AnimatedSprite2D" parent="HBoxContainer/Pip2" unique_id=1291420497]
 position = Vector2(5, 5)
 sprite_frames = SubResource("SpriteFrames_wmv4r")
 animation = &"gain"
@@ -115,12 +115,12 @@ autoplay = "default"
 frame = 4
 frame_progress = 1.0
 
-[node name="CritSlot1" type="Control" parent="HBoxContainer" unique_id=1113051294]
+[node name="Pip1" type="Control" parent="HBoxContainer" unique_id=1113051294]
 custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="CritIndicator" type="AnimatedSprite2D" parent="HBoxContainer/CritSlot1" unique_id=23359249]
+[node name="Pip1" type="AnimatedSprite2D" parent="HBoxContainer/Pip1" unique_id=23359249]
 position = Vector2(5, 5)
 sprite_frames = SubResource("SpriteFrames_wmv4r")
 animation = &"gain"

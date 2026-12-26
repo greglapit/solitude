@@ -80,7 +80,7 @@ var crit_infinite: bool = true:
 @onready var chain_button: TextureButton = get_node_or_null("UI/BottomCenterUI/ChainButton") as TextureButton
 @onready var attack_button: TextureButton = get_node_or_null("UI/BottomCenterUI/AttackButton") as TextureButton
 @onready var attack_buttons_ui: HBoxContainer = get_node_or_null("UI/BottomCenterUI") as HBoxContainer
-@onready var crit_button: TextureButton = get_node_or_null("UI/CritButton") as TextureButton
+@onready var crit_indicator: CritIndicator = get_node_or_null("UI/BottomCenterUI/CritIndicator") as CritIndicator
 @onready var turn_clock: TurnClock = get_node_or_null("UI/TurnClock") as TurnClock
 @onready var hands_label: Label = get_node_or_null("UI/HandsLabel/Label") as Label
 @onready var spam_timer: Timer = $SpamTimer
@@ -422,19 +422,10 @@ func initiate_combat() -> void:
 #-------------------------------------------------------------------------------
 #region
 
-func update_crit_button() -> void:
-	if not is_instance_valid(crit_button):
+func update_crit_indicator() -> void:
+	if not is_instance_valid(crit_indicator):
 		return
-	crit_button.spawn(crits_stored > 0)
-	crit_button.update_crits_stored(crits_stored)
-
-	var active_enemies: Array[Enemy] = get_active_enemies()
-
-	# Crit Button enable/disable
-	crit_button.enable(false)
-	if curr_weapon and curr_weapon.has_special and curr_weapon.has_valid_spec_target(active_enemies):
-		if crits_stored >= curr_weapon.special_cost:
-			crit_button.enable()
+	crit_indicator.update_crits(crits_stored)
 
 
 ## Waits for any weapons undergoing pause effects, with timeout safety
@@ -544,6 +535,10 @@ func is_resolving() -> bool:
 		if weapons_display.animation_player.is_playing() and not wd_anim.is_empty() and wd_anim != "RESET" and not wd_anim.contains("idle"):
 			return true
 
+	# Crit indicator pip animation in progress
+	if is_instance_valid(crit_indicator) and crit_indicator.is_animating():
+		return true
+
 	# Weapons pausing combat for visual effects
 	if not pausing_weapons.is_empty():
 		return true
@@ -611,7 +606,7 @@ func recover_from_input_lock() -> void:
 	if is_instance_valid(weapons_display):
 		weapons_display.buttons_disable(false)
 	update_attack_buttons()
-	update_crit_button()
+	update_crit_indicator()
 	update_turn_clock()
 	align_mini_cards()
 	if is_instance_valid(weapons_display) and curr_weapon and is_instance_valid(mini_equipped):
@@ -757,7 +752,7 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 		update_attack_buttons()
 		if is_instance_valid(weapons_display):
 			weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
-		update_crit_button()
+		update_crit_indicator()
 		update_turn_clock()
 
 	if not chaining:
@@ -847,9 +842,8 @@ func _on_crit_button_pressed() -> void:
 	if crits_stored <= 0 or pause_input or not curr_weapon:
 		return
 	pause_input = true
-	if is_instance_valid(crit_button):
-		crit_button.enable(false)
 	crits_stored = clamp(crits_stored - curr_weapon.special_cost, 0, Globals.max_crits)
+	update_crit_indicator()
 
 	enemies = get_tree().get_nodes_in_group("enemies")
 	curr_weapon.special_attack()
@@ -868,7 +862,7 @@ func _on_weapon_display_update() -> void:
 			curr_weapon.equip()
 			update_attack_buttons()
 			update_turn_clock()
-			update_crit_button()
+			update_crit_indicator()
 		else:
 			player.play("base_idle")
 			if is_instance_valid(attack_button):
@@ -1030,14 +1024,14 @@ func _on_weapon_combat_fin(_weapon: Weapon, block_unequip: bool = false) -> void
 
 	align_mini_cards()
 	update_attack_buttons()
-	update_crit_button()
+	update_crit_indicator()
 
 
 func _on_weapon_crit() -> void:
 	if is_instance_valid(weapons_display):
 		weapons_display.play("joker_crit")
 	crits_stored = clamp(crits_stored + 1, 0, Globals.max_crits)
-	update_crit_button()
+	update_crit_indicator()
 
 
 func _on_weapon_attack_impact() -> void:

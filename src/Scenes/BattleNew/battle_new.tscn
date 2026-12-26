@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://d28h0a8vthfyb" path="res://Scenes/BattleNew/Buttons/Art/red_button.png" id="7_mun7n"]
 [ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
 [ext_resource type="Texture2D" uid="uid://bxtfa2cs87gg0" path="res://Scenes/BattleNew/Buttons/Art/blue_button.png" id="8_sdmf2"]
+[ext_resource type="PackedScene" uid="uid://dew8lbyl7c7vt" path="res://Scenes/BattleNew/CritIndicator/crit_indicator.tscn" id="9_criti"]
 [ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="10_jd38g"]
 [ext_resource type="PackedScene" uid="uid://bbuv41jwgctxt" path="res://Entities/MiniCard/mini_card.tscn" id="10_ofl7g"]
 [ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="15_gnsnm"]
@@ -202,17 +203,21 @@ position = Vector2(144, 22)
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="BottomCenterUI" type="HBoxContainer" parent="UI" unique_id=583966522]
+[node name="BottomCenterUI" type="HBoxContainer" parent="UI" unique_id=583966522 groups=["UI"]]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -48.0
+offset_left = -106.0
 offset_top = -40.0
-offset_right = 48.0
+offset_right = 106.0
 grow_horizontal = 2
 grow_vertical = 0
+
+[node name="CritIndicator" parent="UI/BottomCenterUI" unique_id=2054455225 groups=["UI"] instance=ExtResource("9_criti")]
+layout_mode = 2
+size_flags_vertical = 0
 
 [node name="AttackButton" type="TextureButton" parent="UI/BottomCenterUI" unique_id=709648291]
 layout_mode = 2
@@ -226,7 +231,7 @@ size_flags_vertical = 0
 texture_normal = SubResource("AtlasTexture_sdmf2")
 texture_pressed = SubResource("AtlasTexture_5e6vv")
 
-[node name="TurnClock" parent="UI" unique_id=1006848891 instance=ExtResource("7_xhtlo")]
+[node name="TurnClock" parent="UI" unique_id=1006848891 groups=["UI"] instance=ExtResource("7_xhtlo")]
 
 [node name="Background" type="Sprite2D" parent="." unique_id=913336189]
 texture = ExtResource("3_uu5j5")
@@ -288,3 +293,5 @@ process_material = SubResource("ParticleProcessMaterial_yds2a")
 
 [connection signal="timeout" from="SpamTimer" to="." method="_on_spam_timer_timeout"]
 [connection signal="timeout" from="InputFailsafeTimer" to="." method="_on_input_failsafe_timer_timeout"]
+[connection signal="pressed" from="UI/BottomCenterUI/AttackButton" to="." method="_on_attack_button_pressed"]
+[connection signal="pressed" from="UI/BottomCenterUI/ChainButton" to="." method="_on_chain_button_pressed"]
