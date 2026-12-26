@@ -3,11 +3,12 @@ extends Resource
 
 @export var rank : int = -1
 @export var file_name : String
-@export var display_name : String
-@export var second_name : String
+@export var display_name : String = "Queen's Standard Issue"
+#@export var second_name : String 
+@export var special_name: String = "null"
 @export_multiline var short_description : String		## Shown when unlocking
 @export_multiline var description : String				## Shown in battle and journal
-@export_multiline var lore : String = "Example made up lore. filler filler. This weapon was used by made up figure back when madeup event happend. Etc. Etc."
+@export_multiline var lore : String = "null"
 @export var display_texture : Resource
 @export var has_special : bool = false
 @export var special_cost : int = 1

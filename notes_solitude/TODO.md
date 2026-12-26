@@ -44,6 +44,7 @@
 # before releasing
 
 - [ ] Save file, settings, and game encryption
+- [ ] check copyright on fonts/shaders/assetts
 
 Create satisfying player attack system first, ignore enemies, just have dummy hit system
 

@@ -30,7 +30,7 @@ func insert_content(_rank : int, _file_name : String) -> void:
 	name = weapon_data.display_name + " Page"
 	
 	weap_name.text = str(_rank) + ": " + weapon_data.display_name
-	second_name.text = weapon_data.second_name
+	second_name.text = weapon_data.special_name
 	weap_art.texture = weapon_data.display_texture
 	weap_desc.text = weapon_data.description
 	weap_lore.text = weapon_data.lore

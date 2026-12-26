@@ -8,7 +8,7 @@ script = ExtResource("1_5xhfl")
 rank = 8
 file_name = "8_splitter_weapon"
 display_name = "Skysplitter"
-second_name = "FILLER FILLER FILLER"
+special_name = "Reckless Strikes"
 short_description = "Passively strike recklessly, hitting multiple enemies and damaging yourself"
 description = "-Passive: Reckless Strikes
 -Cost: {special_cost}

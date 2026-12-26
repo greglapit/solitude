@@ -6612,6 +6612,9 @@ _data = {
 &"barrier": SubResource("Animation_ujhkw")
 }
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_slvv8"]
+size = Vector2(102, 149)
+
 [node name="Player" type="Node2D" unique_id=716627622]
 script = ExtResource("12_iplt1")
 
@@ -6631,5 +6634,11 @@ hframes = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Effects" unique_id=1590910804]
 libraries/ = SubResource("AnimationLibrary_wqp1d")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=935528902]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1775161933]
+position = Vector2(3, 5.5)
+shape = SubResource("RectangleShape2D_slvv8")
 
 [connection signal="animation_finished" from="Sprite2D/AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

@@ -2,6 +2,8 @@ extends Node
 
 var ranks : Array = ["0","A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 var rank_names : Array = ["Zero", "Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Jack", "Queen", "King"]
+var rank_weapon_types: Array = ["null", "Gem", "Daggers", "Spear", "Shield", "Gauntlets", "Chain", "Scythe", "Axe", "Polearm", "Charm"]
+
 # ==============================================================================
 # Save Dictionaries
 # ==============================================================================

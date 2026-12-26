@@ -7,8 +7,8 @@
 script = ExtResource("1_om2re")
 rank = 4
 file_name = "4_bastion_weapon"
-display_name = "Bastion"
-second_name = "Filler Filler Filler"
+display_name = "Bastion XXX"
+special_name = "Barrier"
 short_description = "Consume crit to erect a protective barrier"
 description = "-Special: Barrier
 -Cost: {special_cost}

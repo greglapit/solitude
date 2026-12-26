@@ -8,9 +8,9 @@ script = ExtResource("1_1wwc1")
 rank = 10
 file_name = "10_clock_weapon"
 display_name = "Clock"
-second_name = "Filler Filler Filler"
+special_name = "Reverse"
 short_description = "Consume crit to twist time"
-description = "-Special: TrickRoom
+description = "-Special: Reverse
 -Cost: {special_cost}
 -Reverse turn order as long as weapon is held."
 display_texture = ExtResource("1_rnbla")

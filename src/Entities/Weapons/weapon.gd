@@ -10,7 +10,7 @@ var base_name : String = get_script().get_path().get_file().get_basename()
 var rank : int = -1
 var file_name : String
 var display_name : String
-var second_name : String
+var special_name : String
 var description : String
 var display_texture : Resource
 var has_special : bool = false
@@ -91,7 +91,7 @@ func assign_prop() -> void:
 	rank = weap_data.rank
 	file_name = weap_data.file_name
 	display_name = weap_data.display_name
-	second_name = weap_data.second_name
+	special_name = weap_data.special_name
 	description = weap_data.description
 	display_texture = weap_data.display_texture
 	player_idle_anim = weap_data.player_idle_anim

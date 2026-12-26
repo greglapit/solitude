@@ -7,8 +7,8 @@
 script = ExtResource("1_xjmm3")
 rank = 5
 file_name = "5_maw_weapon"
-display_name = "Grasping Maw"
-second_name = "Filler Filler Filler"
+display_name = "Grasping Maw XXX"
+special_name = "Consume"
 short_description = "Consume crit to swallow weak enemies"
 description = "-Special: Consume
 -Cost: {special_cost}

@@ -7,13 +7,14 @@
 script = ExtResource("1_jfn3o")
 rank = 3
 file_name = "3_prowler_weapon"
-display_name = "Prowler"
-second_name = "Low Rank Hunter"
+display_name = "Prowler XXXXX"
+special_name = "Relentless Hunt"
 short_description = "Passively ambush enemies, always attacking first"
 description = "-Special: None
--Passive: Persistent Hunt
+-Passive: Relentless Hunt
 -Initiate unseen, always attacking first."
 display_texture = ExtResource("1_hbhaq")
+special_cost = 0
 player_idle_anim = "3_prowler_idle"
 player_attack_anim = "3_prowler_attack"
 player_defend_anim = "3_prowler_defend"

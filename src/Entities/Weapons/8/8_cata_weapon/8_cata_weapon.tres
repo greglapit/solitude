@@ -7,8 +7,8 @@
 script = ExtResource("1_s782p")
 rank = 8
 file_name = "8_cata_weapon"
-display_name = "Catacylsm"
-second_name = "FILLER FILLER FILLER"
+display_name = "Catacylsm XXX"
+special_name = "Ruinfall"
 short_description = "Consume crit to deal massive damage, dazing yourself"
 description = "-Special: Ruinfall
 -Cost: {special_cost}

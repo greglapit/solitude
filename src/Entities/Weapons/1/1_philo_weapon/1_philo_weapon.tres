@@ -7,8 +7,8 @@
 script = ExtResource("2_4yj0b")
 rank = 1
 file_name = "1_philo_weapon"
-display_name = "Philo"
-second_name = "Filler filler filler"
+display_name = "Philo XXXXXX"
+special_name = "Regenerate"
 short_description = "Consume crit to heal hp"
 description = "-Special: Regenerate
 -Cost: 1

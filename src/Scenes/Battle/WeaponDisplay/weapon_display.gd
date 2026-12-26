@@ -59,7 +59,7 @@ func display_weapon(weapon : Weapon = displayed_weapon, mini_card : MiniCard = c
 		weapon_name_label.text = weapon.display_name
 		rank_label.text = Globals.ranks[weapon.rank]
 		rank_diamond.show()
-		second_name.text = weapon.second_name
+		second_name.text = weapon.special_name
 		weapon_art.texture = weapon.display_texture
 		weapon_desc.text = weapon.description
 		draw_button.visible = false

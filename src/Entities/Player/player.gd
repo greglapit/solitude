@@ -8,11 +8,14 @@ var dazed : bool = false:
 		status_logic_update()
 
 var attack_disabled : bool = false
+var hurtbox_pressed : bool = false
+var hurtbox_hovered : bool = false
 
 # Effect Logic
 
 @onready var animation_player : AnimationPlayer = $Sprite2D/AnimationPlayer
 @onready var effects_animation_player : AnimationPlayer = $Effects/AnimationPlayer
+@onready var hurtbox : Area2D = $Hurtbox
 
 @warning_ignore("unused_signal")
 signal attack_impact				## Time in animation when animation hits. Emitted by animation player
@@ -21,6 +24,7 @@ signal special_impact				## Time in animation when animation hits. Emitted by an
 @warning_ignore("unused_signal")
 signal weap_effect_start			## Time in animation when weapon effect should start. Sent to weapon in battle scene
 signal anim_finished(anim : String)
+signal clicked						## Emitted when the player's hurtbox is left-clicked
 
 # === Custom Methods ===========================================================
 
@@ -46,9 +50,22 @@ func status_logic_update() -> void:
 
 func _ready() -> void:
 	animation_player.queue("base_idle")
-	
-func _input(_event: InputEvent) -> void:
-	pass
+	hurtbox.input_event.connect(_on_hurtbox_input_event)
+	hurtbox.mouse_entered.connect(_on_hurtbox_mouse_entered)
+	hurtbox.mouse_exited.connect(_on_hurtbox_mouse_exited)
+
+
+func _input(event: InputEvent) -> void:
+	if not hurtbox_pressed:
+		return
+
+	if event is InputEventMouseButton \
+			and event.button_index == MOUSE_BUTTON_LEFT \
+			and not event.pressed:
+		var should_emit : bool = hurtbox_hovered
+		hurtbox_pressed = false
+		if should_emit:
+			clicked.emit()
 
 func _process(_delta: float) -> void:
 	pass
@@ -60,3 +77,19 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	 #Loops idle animations
 	if anim_name.contains("idle"):
 		animation_player.play(anim_name)
+
+
+func _on_hurtbox_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
+	if event is InputEventMouseButton \
+			and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.pressed:
+		hurtbox_pressed = true
+		hurtbox_hovered = true
+
+
+func _on_hurtbox_mouse_entered() -> void:
+	hurtbox_hovered = true
+
+
+func _on_hurtbox_mouse_exited() -> void:
+	hurtbox_hovered = false
