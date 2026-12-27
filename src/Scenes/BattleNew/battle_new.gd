@@ -76,6 +76,7 @@ var crit_infinite: bool = true:
 @onready var weapons_display: WeaponDisplay = get_node_or_null("UI/WeaponDisplay") as WeaponDisplay
 @onready var weapon_desc: WeaponDesc = get_node_or_null("UI/BottomLeftUI/WeaponDesc") as WeaponDesc
 @onready var weapon_gems: WeaponGems = get_node_or_null("UI/BottomLeftUI/MarginContainer/WeaponGems") as WeaponGems
+@onready var joker_reactions: JokerReactions = get_node_or_null("UI/BottomRightUI/JokerReactions") as JokerReactions
 @onready var health_bar: PanelContainer = get_node_or_null("UI/BottomRightUI/HealthBar") as PanelContainer
 @onready var tatter_count: Control = get_node_or_null("UI/TatterCount") as Control
 @onready var tatter_count_label: Label = get_node_or_null("UI/TatterCount/MarginContainer/PanelContainer/HBoxContainer/TatterLabel") as Label
@@ -297,6 +298,8 @@ func end_battle() -> void:
 		weapon_desc.play(&"RESET")
 	if is_instance_valid(weapon_gems):
 		weapon_gems.hide()
+	if is_instance_valid(joker_reactions):
+		joker_reactions.play(&"RESET")
 	player.play("base_bow")
 	await player.anim_finished
 	firework_particle.emitting = true
@@ -345,6 +348,8 @@ func load_weapons_display() -> void:
 	if is_instance_valid(weapon_gems):
 		weapon_gems.gem_added.connect(_on_weapon_gem_added)
 		weapon_gems.gem_removed.connect(_on_weapon_gem_removed)
+	if is_instance_valid(joker_reactions):
+		joker_reactions.card_drawn.connect(_on_weapon_display_update)
 	if not is_instance_valid(weapons_display):
 		return
 	weapons_display.drawn.connect(_on_draw_button_pressed)
@@ -576,6 +581,10 @@ func is_resolving() -> bool:
 	if is_instance_valid(weapon_gems) and weapon_gems.is_animating:
 		return true
 
+	# Joker reaction animation in progress
+	if is_instance_valid(joker_reactions) and joker_reactions.is_animating():
+		return true
+
 	# Crit indicator pip animation in progress
 	if is_instance_valid(crit_indicator) and crit_indicator.is_animating():
 		return true
@@ -786,6 +795,8 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 	if is_instance_valid(weapon_desc):
 		weapon_desc.displayed_weapon = curr_weapon
 		weapon_desc.card = mini_equipped
+	if is_instance_valid(joker_reactions):
+		joker_reactions.card = mini_equipped
 
 	# PLAYER: Only update when equipping different weapon
 	if player_update:
@@ -828,8 +839,9 @@ func _on_player_clicked() -> void:
 	if curr_weapon != null:
 		equip_mini_card(null)
 		return
-	# TODO: Implement draw-by-clicking-player flow in Phase 10
-	return
+	if actions <= 0:
+		return
+	_on_draw_button_pressed()
 
 
 func _on_draw_button_pressed() -> void:
@@ -848,7 +860,10 @@ func _on_draw_button_pressed() -> void:
 		return
 	actions -= 1
 	draw_card(Globals.draw_amt)
-	if is_instance_valid(weapons_display):
+	if is_instance_valid(joker_reactions):
+		joker_reactions.card = mini_equipped
+		joker_reactions.play(&"open_mouth")
+	elif is_instance_valid(weapons_display):
 		weapons_display.play("joker_open_mouth")
 	else:
 		_on_weapon_display_update()
@@ -925,11 +940,13 @@ func _on_crit_button_pressed() -> void:
 
 	# Visuals
 	await player.special_impact
-	if is_instance_valid(weapons_display):
+	if is_instance_valid(joker_reactions):
+		joker_reactions.play(&"crit_expend")
+	elif is_instance_valid(weapons_display):
 		weapons_display.play("joker_crit_expend")
 
 
-## Emitted by weapon display once ready for update
+## Emitted by weapon display / joker reactions once ready for update
 func _on_weapon_display_update() -> void:
 	if drawing:
 		align_mini_cards()
@@ -938,12 +955,18 @@ func _on_weapon_display_update() -> void:
 			update_attack_buttons()
 			update_turn_clock()
 			update_crit_indicator()
+			if is_instance_valid(weapon_desc):
+				weapon_desc.display_weapon(curr_weapon, mini_equipped, actions)
+			update_weapon_gems()
 		else:
 			player.play("base_idle")
 			if is_instance_valid(attack_button):
 				attack_button.disabled = true
 			if is_instance_valid(chain_button):
 				chain_button.disabled = true
+			if is_instance_valid(weapon_desc):
+				weapon_desc.display_weapon(null, null, actions)
+			update_weapon_gems()
 		pause_input = false
 		drawing = false
 
@@ -1107,7 +1130,9 @@ func _on_weapon_combat_fin(_weapon: Weapon, block_unequip: bool = false) -> void
 
 
 func _on_weapon_crit() -> void:
-	if is_instance_valid(weapons_display):
+	if is_instance_valid(joker_reactions):
+		joker_reactions.play(&"crit")
+	elif is_instance_valid(weapons_display):
 		weapons_display.play("joker_crit")
 	crits_stored = clamp(crits_stored + 1, 0, Globals.max_crits)
 	update_crit_indicator()

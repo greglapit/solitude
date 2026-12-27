@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://bxtfa2cs87gg0" path="res://Scenes/BattleNew/Buttons/Art/blue_button.png" id="8_sdmf2"]
 [ext_resource type="PackedScene" uid="uid://dew8lbyl7c7vt" path="res://Scenes/BattleNew/CritIndicator/crit_indicator.tscn" id="9_criti"]
 [ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="10_jd38g"]
-[ext_resource type="PackedScene" uid="uid://bbuv41jwgctxt" path="res://Entities/MiniCard/mini_card.tscn" id="10_ofl7g"]
+[ext_resource type="PackedScene" uid="uid://4kcu0wj676na" path="res://Scenes/BattleNew/JokerReactions/joker_reactions.tscn" id="10_jkrsc"]
 [ext_resource type="PackedScene" uid="uid://b55u1tjo3a1ki" path="res://Scenes/BattleNew/WeaponGems/weapon_gems.tscn" id="11_3wx3e"]
 [ext_resource type="PackedScene" uid="uid://cl4bgxawagw25" path="res://Scenes/BattleNew/WeaponDesc/weapon_desc.tscn" id="11_wdesc"]
 [ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="15_gnsnm"]
@@ -181,25 +181,13 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
+[node name="JokerReactions" parent="UI/BottomRightUI" unique_id=2022975148 groups=["UI"] instance=ExtResource("10_jkrsc")]
+layout_mode = 2
+
 [node name="MiniCardContainer" type="Control" parent="UI/BottomRightUI" unique_id=825787941]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_filter = 2
-
-[node name="MiniCard" parent="UI/BottomRightUI/MiniCardContainer" unique_id=2109561850 instance=ExtResource("10_ofl7g")]
-position = Vector2(84, 22)
-
-[node name="MiniCard2" parent="UI/BottomRightUI/MiniCardContainer" unique_id=2062924338 instance=ExtResource("10_ofl7g")]
-position = Vector2(114, 22)
-
-[node name="MiniCard3" parent="UI/BottomRightUI/MiniCardContainer" unique_id=436809405 instance=ExtResource("10_ofl7g")]
-position = Vector2(144, 22)
-
-[node name="MiniCard4" parent="UI/BottomRightUI/MiniCardContainer" unique_id=637666357 instance=ExtResource("10_ofl7g")]
-position = Vector2(144, 22)
-
-[node name="MiniCard5" parent="UI/BottomRightUI/MiniCardContainer" unique_id=1126515776 instance=ExtResource("10_ofl7g")]
-position = Vector2(144, 22)
 
 [node name="HealthBar" parent="UI/BottomRightUI" unique_id=459755135 instance=ExtResource("5_w6i4q")]
 layout_mode = 2
