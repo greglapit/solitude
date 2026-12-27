@@ -33,6 +33,7 @@ signal free
 @onready var animation_player : AnimationPlayer = $AnimationPlayer
 @onready var label1 : Label = $CollisionShape2D/Labels/Label
 @onready var label2 : Label = $CollisionShape2D/Labels/Label2
+@onready var durability_indicator : DurabilityIndicator = $CollisionShape2D/DurabilityIndicator
 
 
 # === Custom Methods ===========================================================
@@ -97,11 +98,16 @@ func set_suit(_suit : Suits) -> void:
 
 func select() -> void:
 	selected = true
-	animation_player.queue("selected")
+	if animation_player.current_animation == "spawn" or animation_player.current_animation == "equip":
+		return
+	durability_indicator.update_durability(durability)
+	durability_indicator.show()
+	animation_player.play("selected")
 	return
 	
 func deselect() -> void:
 	selected = false
+	durability_indicator.hide()
 	if animation_player.current_animation == "selected":		# Prevents overwriting of animation
 		animation_player.play("RESET")							# if player stops hovering
 	return
@@ -109,6 +115,7 @@ func deselect() -> void:
 func damage(amount : int = 1) -> void:
 	damaged.emit()
 	durability -= amount
+	durability_indicator.update_durability(durability)
 	if durability <= 0:
 		free.emit(self)
 		animation_player.play("break")
@@ -166,6 +173,8 @@ func _ready() -> void:
 	update_visuals()
 	
 	durability = Globals.armory_durs[rank]
+	durability_indicator.update_durability(durability)
+	durability_indicator.hide()
 	
 func _input(_event: InputEvent) -> void:
 	pass
@@ -173,5 +182,15 @@ func _input(_event: InputEvent) -> void:
 # === Signals ==================================================================
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
+	if anim_name == "spawn":
+		update_visuals()
+		if selected:
+			durability_indicator.update_durability(durability)
+			durability_indicator.show()
+			animation_player.play("selected")
+		else:
+			animation_player.play("RESET")
+		return
+
 	if anim_name != "RESET" and anim_name != "used":
 		animation_player.play("RESET")

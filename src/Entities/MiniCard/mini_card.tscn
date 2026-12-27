@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://n8p0o6l1vo3d" path="res://Entities/MiniCard/mini_card.gd" id="1_lgfv0"]
 [ext_resource type="Material" uid="uid://caqufdbmf7gd0" path="res://Common/Shaders/highlight_material.tres" id="2_1ir2r"]
 [ext_resource type="Material" uid="uid://de8jc2eu30syw" path="res://Common/Shaders/gray_material.tres" id="3_pkr16"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleNew/DurabilityInidicator/durability_indicator.tscn" id="4_dursc"]
 
 [sub_resource type="Animation" id="Animation_1ir2r"]
 length = 0.001
@@ -191,7 +192,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(27, 47.5)]
+"values": [Vector2(27, 55)]
 }
 
 [sub_resource type="Animation" id="Animation_88lvb"]
@@ -346,5 +347,13 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0.7019608, 0.21960784, 0.19215687, 1)
 text = "A"
 horizontal_alignment = 2
+
+[node name="DurabilityIndicator" parent="CollisionShape2D" unique_id=1137354669 instance=ExtResource("4_dursc")]
+visible = false
+offset_left = -9.0
+offset_top = -29.0
+offset_right = 10.0
+offset_bottom = -20.0
+alignment = 1
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

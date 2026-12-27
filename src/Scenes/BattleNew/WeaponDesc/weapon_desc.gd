@@ -11,7 +11,8 @@ var is_pressed: bool = false
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var content_container: MarginContainer = $MarginContainer
-@onready var weapon_type: Label = $MarginContainer/VBoxContainer/VBoxContainer/WeaponType
+@onready var weapon_type: Label = $MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/WeaponType
+@onready var durability_indicator: DurabilityIndicator = $MarginContainer/VBoxContainer/HBoxContainer/MarginContainer3/DurabilityIndicator
 @onready var display_name: Label = $MarginContainer/VBoxContainer/DisplayName
 @onready var crit_cost_container: HBoxContainer = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost
 @onready var crit_cost_1: Control = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost1
@@ -19,7 +20,8 @@ var is_pressed: bool = false
 @onready var crit_cost_3: Control = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/CritCost3
 @onready var special_container: MarginContainer = $MarginContainer/VBoxContainer/MarginContainer2
 @onready var special_name: Label = $MarginContainer/VBoxContainer/MarginContainer2/HBoxContainer/SpecialName
-@onready var rank: Label = $MarginContainer/MarginContainer/Rank
+@onready var top_left_rank: Label = $MarginContainer/MarginContainer2/TopLeftRank
+@onready var bottom_right_rank: Label = $MarginContainer/MarginContainer/BottomRightRank
 @onready var crit_cost_pips: Array[Control] = [crit_cost_1, crit_cost_2, crit_cost_3]
 
 
@@ -55,6 +57,7 @@ func display_weapon(weapon: Weapon = displayed_weapon, mini_card: MiniCard = car
 	if weapon and mini_card:
 		weapon.mini_equipped = mini_card
 		load_weapon_data(weapon.weap_data)
+		update_durability(mini_card.durability)
 		if not is_open:
 			play(&"open")
 		else:
@@ -73,10 +76,11 @@ func load_weapon_data(data: WeaponData) -> void:
 		clear_display()
 		return
 
+	var rank_text: String = ""
 	if data.rank >= 0 and data.rank < Globals.ranks.size():
-		rank.text = str(Globals.ranks[data.rank])
-	else:
-		rank.text = ""
+		rank_text = str(Globals.ranks[data.rank])
+	top_left_rank.text = rank_text
+	bottom_right_rank.text = rank_text
 
 	if data.rank >= 0 and data.rank < Globals.rank_weapon_types.size():
 		weapon_type.text = str(Globals.rank_weapon_types[data.rank]).to_upper()
@@ -102,10 +106,17 @@ func clear_display() -> void:
 	weapon_type.text = ""
 	display_name.text = ""
 	special_name.text = ""
-	rank.text = ""
+	top_left_rank.text = ""
+	bottom_right_rank.text = ""
 	crit_cost_container.hide()
 	special_container.hide()
 	update_crit_cost(0)
+	update_durability(0)
+
+
+## Shows durability tick controls based on the equipped card's durability.
+func update_durability(amount: int) -> void:
+	durability_indicator.update_durability(amount)
 
 
 ## Shows crit_cost_1..3 based on the weapon's special cost (clamped to 0..3).

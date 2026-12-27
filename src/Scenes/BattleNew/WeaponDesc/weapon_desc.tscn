@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://cvo1tkl0xs3w8" path="res://Scenes/BattleNew/WeaponDesc/weapon_desc.theme" id="1_bdaem"]
 [ext_resource type="Script" uid="uid://dxry4ejyigryr" path="res://Scenes/BattleNew/WeaponDesc/weapon_desc.gd" id="2_lyxvp"]
 [ext_resource type="Texture2D" uid="uid://ciqo6dl8vrs3w" path="res://Scenes/BattleNew/WeaponDesc/Art/crit_cost.png" id="4_lyxvp"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleNew/DurabilityInidicator/durability_indicator.tscn" id="5_dursc"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bdaem"]
 atlas = ExtResource("1_7gt5b")
@@ -167,6 +168,7 @@ style_name = "Medium"
 font_weight = 500
 subpixel_positioning = 0
 msdf_pixel_range = 8
+msdf_size = 128
 hinting = 0
 cache/0/variation_coordinates = {}
 cache/0/face_index = 0
@@ -271,10 +273,9 @@ script = ExtResource("2_lyxvp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=792642667]
 sprite_frames = SubResource("SpriteFrames_q5kri")
-animation = &"open"
+animation = &"idle"
 autoplay = "open"
-frame = 7
-frame_progress = 1.0
+frame_progress = 0.13112244
 centered = false
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1992069691]
@@ -287,37 +288,57 @@ grow_vertical = 2
 theme_override_constants/margin_left = 25
 theme_override_constants/margin_top = 11
 theme_override_constants/margin_right = 37
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_bottom = 0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=2061379731]
 layout_mode = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=5297501]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=799285139]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="MarginContainer3" type="MarginContainer" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1227128677]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/margin_top = 4
+
+[node name="DurabilityIndicator" parent="MarginContainer/VBoxContainer/HBoxContainer/MarginContainer3" instance=ExtResource("5_dursc")]
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=5297501]
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 4
 theme_override_constants/separation = -3
 
-[node name="WeaponType" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=363272899]
+[node name="WeaponType" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=363272899]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 text = "SCYTHE"
 horizontal_alignment = 1
 
-[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=801685034]
+[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=801685034]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 color = Color(0.18039216, 0.13333334, 0.18431373, 1)
 
-[node name="ColorRect2" type="ColorRect" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=1871264738]
+[node name="ColorRect2" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1871264738]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 color = Color(0.18039216, 0.13333334, 0.18431373, 1)
+
+[node name="RightSpacer" type="Control" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1927104625]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer" unique_id=813343362]
 layout_mode = 2
-theme_override_constants/separation = 1
+theme_override_constants/separation = 2
 theme_override_styles/separator = SubResource("StyleBoxEmpty_bdaem")
 
 [node name="DisplayName" type="Label" parent="MarginContainer/VBoxContainer" unique_id=218123039]
@@ -329,7 +350,7 @@ horizontal_alignment = 1
 
 [node name="HSeparator2" type="HSeparator" parent="MarginContainer/VBoxContainer" unique_id=90696790]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 5
 theme_override_styles/separator = SubResource("StyleBoxEmpty_bdaem")
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=259002984]
@@ -353,7 +374,7 @@ size_flags_vertical = 4
 theme_override_constants/separation = 1
 
 [node name="CritCost3" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer" unique_id=1197853935]
-custom_minimum_size = Vector2(4, 4)
+custom_minimum_size = Vector2(6, 6)
 layout_mode = 2
 size_flags_horizontal = 4
 
@@ -366,7 +387,7 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="CritCost2" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer" unique_id=258843047]
-custom_minimum_size = Vector2(4, 4)
+custom_minimum_size = Vector2(6, 6)
 layout_mode = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost2" unique_id=201751181]
@@ -374,7 +395,7 @@ texture = ExtResource("4_lyxvp")
 centered = false
 
 [node name="CritCost1" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer" unique_id=2097366978]
-custom_minimum_size = Vector2(4, 4)
+custom_minimum_size = Vector2(6, 6)
 layout_mode = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost1" unique_id=83141649]
@@ -403,7 +424,7 @@ custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 theme_override_constants/line_spacing = -6
 theme_override_font_sizes/font_size = 16
-text = "Special Name XX"
+text = "XXXXXXXXX XXXXXXXXX"
 autowrap_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer" unique_id=280409146]
@@ -412,11 +433,25 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_constants/margin_right = 17
 
-[node name="Rank" type="Label" parent="MarginContainer/MarginContainer" unique_id=1643884254]
+[node name="BottomRightRank" type="Label" parent="MarginContainer/MarginContainer" unique_id=1643884254]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.7019608, 0.21960784, 0.19215687, 1)
+theme_override_colors/font_color = Color(0.43137255, 0.15294118, 0.15294118, 1)
 theme_override_font_sizes/font_size = 32
 text = "10"
 horizontal_alignment = 2
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer" unique_id=736226931]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 0
+
+[node name="TopLeftRank" type="Label" parent="MarginContainer/MarginContainer2" unique_id=1126992989]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.43137255, 0.15294118, 0.15294118, 1)
+text = "10"
