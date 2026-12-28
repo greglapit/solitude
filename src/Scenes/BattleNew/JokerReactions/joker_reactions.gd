@@ -11,7 +11,7 @@ var card: MiniCard = null
 var is_spawned: bool = false
 var pending_anim: StringName = &""
 var use_fast_despawn: bool = false
-var fast_spawn_despawn_speed: int = 2.5
+var fast_spawn_despawn_speed: int = 2
 
 @onready var joker: Sprite2D = $Joker
 @onready var mouth_label: Label = $Control/MouthLabel

@@ -90,6 +90,7 @@ var crit_infinite: bool = false:
 @onready var input_failsafe_timer: Timer = $InputFailsafeTimer
 @onready var camera: Camera2D = $BattleCamera2D
 @onready var mini_card_container: Control = $UI/BottomRightUI/MiniCardContainer
+@onready var armory_capacity_label: Label = get_node_or_null("UI/BottomRightUI/MiniCardContainer/ArmoryCapacityLabel") as Label
 @onready var enemy_target_pos_node: Marker2D = $EnemyTargetPosition
 @onready var enemy_positions: Array[Vector2] = get_enemy_positions()
 
@@ -118,6 +119,8 @@ func _ready() -> void:
 	equip_mini_card(null)
 	align_mini_cards.call_deferred(false)
 	update_tatters()
+	update_cards_highlight()
+	update_armory_capacity()
 	
 
 func _input(event: InputEvent) -> void:
@@ -240,6 +243,7 @@ func connect_mini_card_signals(mini_card: MiniCard) -> void:
 	mini_card.mouse_exited.connect(_on_mini_card_mouse_exited.bind(mini_card))
 	mini_card.damaged.connect(_on_mini_card_damaged.bind(mini_card))
 	mini_card.free.connect(_on_mini_card_free)
+	mini_card.tree_exited.connect(_on_mini_card_tree_exited)
 
 
 ## Connects battle and weapon signals for a spawned Enemy
@@ -273,6 +277,7 @@ func initialize() -> void:
 	for card: MiniCard in get_hand_cards():
 		connect_mini_card_signals(card)
 	
+	update_cards_highlight()
 	pause_input = false
 
 
@@ -448,6 +453,22 @@ func update_crit_indicator() -> void:
 		crit_indicator.update_crits(0)
 	else:
 		crit_indicator.update_crits(crits_stored)
+
+
+func update_cards_highlight() -> void:
+	if not is_instance_valid(player):
+		return
+	var hand_cards: Array[MiniCard] = get_hand_cards()
+	var can_draw: bool = actions > 0 and hand_cards.size() + int(mini_equipped != null) < Globals.max_draw
+	player.set_cards_highlight(hand_cards.is_empty() and mini_equipped == null and can_draw)
+
+
+func update_armory_capacity() -> void:
+	if not is_inside_tree() or not is_instance_valid(armory_capacity_label):
+		return
+	var equipped_count: int = int(is_instance_valid(mini_equipped) and not mini_equipped.is_queued_for_deletion())
+	var current_count: int = get_hand_cards().size() + equipped_count
+	armory_capacity_label.text = "%d/%d" % [current_count, Globals.max_draw]
 
 
 func update_weapon_gems() -> void:
@@ -689,6 +710,7 @@ func spawn_card(mini_data: Dictionary) -> void:
 	Globals.assign_vars_from_dict(mini_card, mini_data)
 	mini_card.update_visuals()
 	connect_mini_card_signals(mini_card)
+	update_armory_capacity()
 
 
 ## Draws card through joker animation
@@ -721,6 +743,8 @@ func align_mini_cards(tweening: bool = true) -> Tween:
 	if align_cards_tween and align_cards_tween.is_valid():
 		align_cards_tween.kill()
 	align_cards_tween = null
+
+	update_armory_capacity()
 
 	var spacing: float = 30.0
 	var mini_cards: Array[MiniCard] = get_hand_cards()
@@ -767,6 +791,7 @@ func start_drag_return_select_cooldown(return_tween: Tween) -> void:
 
 func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> void:
 	if mini_card:
+		player.set_cards_highlight(false)
 		if curr_weapon:
 			curr_weapon.unequip()
 
@@ -877,10 +902,13 @@ func _on_draw_button_pressed() -> void:
 		pause_input = false
 		return
 	actions -= 1
+	player.set_cards_highlight(false)
 	draw_card(Globals.draw_amt)
 	if is_instance_valid(joker_reactions):
+		player.play(&"base_concentrate")
 		joker_reactions.play(&"open_mouth")
 	elif is_instance_valid(weapons_display):
+		player.play(&"base_concentrate")
 		weapons_display.play("joker_open_mouth")
 	else:
 		_on_weapon_display_update()
@@ -1045,6 +1073,10 @@ func _on_mini_card_free(_mini_card: MiniCard) -> void:
 		equip_mini_card(null)
 
 
+func _on_mini_card_tree_exited() -> void:
+	update_armory_capacity()
+
+
 func _on_mini_card_container_resized() -> void:
 	if not dragging and not drawing and not chaining:
 		align_mini_cards(false)
@@ -1139,6 +1171,7 @@ func _on_weapon_combat_fin(_weapon: Weapon, block_unequip: bool = false) -> void
 		if is_instance_valid(weapons_display):
 			weapons_display.play("draw_highlight")
 		equip_mini_card(null)
+		player.set_cards_highlight(true)
 
 	# Stops player from equipping when round is over
 	if curr_weapon:

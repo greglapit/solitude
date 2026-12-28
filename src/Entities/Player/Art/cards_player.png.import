@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du6pd415lp3nr"
-path="res://.godot/imported/durability.png-21dd3aa3ac8985a83ae125e89f675f47.ctex"
+uid="uid://ctdjygjoryq2e"
+path="res://.godot/imported/cards_player.png-1a229d3088d8d3ffcaec55a02902fee0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Scenes/BattleNew/Art/durability.png"
-dest_files=["res://.godot/imported/durability.png-21dd3aa3ac8985a83ae125e89f675f47.ctex"]
+source_file="res://Entities/Player/Art/cards_player.png"
+dest_files=["res://.godot/imported/cards_player.png-1a229d3088d8d3ffcaec55a02902fee0.ctex"]
 
 [params]
 

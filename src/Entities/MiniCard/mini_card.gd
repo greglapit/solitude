@@ -184,7 +184,9 @@ func _input(_event: InputEvent) -> void:
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if anim_name == "spawn":
 		update_visuals()
-		if selected:
+		if used:
+			animation_player.play("used")
+		elif selected:
 			durability_indicator.update_durability(durability)
 			durability_indicator.show()
 			animation_player.play("selected")
@@ -193,4 +195,4 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 		return
 
 	if anim_name != "RESET" and anim_name != "used":
-		animation_player.play("RESET")
+		animation_player.play("used" if used else "RESET")

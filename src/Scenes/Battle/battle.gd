@@ -951,6 +951,7 @@ func _on_weapon_combat_fin(_weapon: Weapon, block_unequip: bool = false) -> void
 	if space_in_armory and not block_unequip:
 		weapons_display.play("draw_highlight")
 		equip_mini_card(null)
+		player.set_cards_highlight(true)
 
 	# Stops player from equipping when round is over
 	if curr_weapon:

@@ -1,6 +1,8 @@
 class_name Player
 extends Node2D
 
+const CARDS_VISIBLE_ANIMS : Array[StringName] = [&"base_bow", &"base_concentrate", &"base_dazed", &"base_defend", &"base_idle"]
+
 # Status Effects
 var dazed : bool = false:
 	set(value):
@@ -13,7 +15,9 @@ var hurtbox_hovered : bool = false
 
 # Effect Logic
 
-@onready var animation_player : AnimationPlayer = $Sprite2D/AnimationPlayer
+@onready var animation_player : AnimationPlayer = $Player/AnimationPlayer
+@onready var cards : Sprite2D = $Player/Cards
+@onready var cards_highlight : Sprite2D = $Player/Cards/Highlight
 @onready var effects_animation_player : AnimationPlayer = $Effects/AnimationPlayer
 @onready var hurtbox : Area2D = $Hurtbox
 
@@ -29,6 +33,7 @@ signal clicked						## Emitted when the player's hurtbox is left-clicked
 # === Custom Methods ===========================================================
 
 func play(anim : StringName) -> void:
+	update_cards_visibility(anim)
 	animation_player.play(anim)
 	await animation_player.animation_finished
 	
@@ -46,9 +51,20 @@ func status_logic_update() -> void:
 	else:
 		attack_disabled = false
 
+
+func set_cards_highlight(enabled : bool) -> void:
+	cards_highlight.visible = enabled
+
+
+func update_cards_visibility(anim_name : StringName) -> void:
+	cards.visible = anim_name in CARDS_VISIBLE_ANIMS
+
 # === Built In =================================================================
 
 func _ready() -> void:
+	cards_highlight.hide()
+	update_cards_visibility(&"base_idle")
+	animation_player.animation_started.connect(_on_animation_player_animation_started)
 	animation_player.queue("base_idle")
 	hurtbox.input_event.connect(_on_hurtbox_input_event)
 	hurtbox.mouse_entered.connect(_on_hurtbox_mouse_entered)
@@ -71,6 +87,10 @@ func _process(_delta: float) -> void:
 	pass
 
 # === Signals ==================================================================
+
+func _on_animation_player_animation_started(anim_name: StringName) -> void:
+	update_cards_visibility(anim_name)
+
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	anim_finished.emit(anim_name)
