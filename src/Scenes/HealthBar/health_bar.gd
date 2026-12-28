@@ -17,8 +17,10 @@ const WIGGLE_AMT: float = 1.0
 			apply_bar_width()
 
 var bar_value: float = 100.0
+var last_hp: int = -1
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var color_flash_animation_player: AnimationPlayer = $ColorFlashAnimationPlayer
 @onready var nums: Label = $HBoxContainer/Label
 @onready var bar_bg: NinePatchRect = $HBoxContainer/MarginContainer/BarBackground
 @onready var bar_fill: NinePatchRect = $HBoxContainer/MarginContainer/BarBackground/BarFill
@@ -56,11 +58,18 @@ func apply_bar_width() -> void:
 
 ## Health is scaled out of 100 as a percentage of max_health while keeping rounded bar ends.
 func display_hp(health: int, max_health: int = Globals.max_hp) -> void:
+	var hp_decreased: bool = last_hp >= 0 and health < last_hp
+	last_hp = health
+
 	var hp_100: float = 0.0
 	if max_health > 0:
 		hp_100 = clampf(float(health) / float(max_health) * 100.0, 0.0, 100.0)
 
 	set_bar_value(hp_100)
+
+	if hp_decreased and is_instance_valid(color_flash_animation_player):
+		color_flash_animation_player.stop()
+		color_flash_animation_player.play(&"flash")
 
 	if health > 0 and health < max_health:
 		animation_player.play("wiggle")

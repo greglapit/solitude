@@ -75,6 +75,7 @@ animations = [{
 }]
 
 [node name="CritIndicator" type="VBoxContainer" unique_id=2054455225]
+custom_minimum_size = Vector2(22, 22)
 offset_right = 22.0
 offset_bottom = 22.0
 mouse_filter = 2

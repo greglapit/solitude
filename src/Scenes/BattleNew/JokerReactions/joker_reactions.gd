@@ -4,14 +4,19 @@ extends Control
 signal card_drawn ## Emitted during end_spin when the drawn card should be displayed/equipped.
 signal reaction_finished ## Emitted after the despawn animation finishes.
 
+const DRAW_CARD_ANIMS: Array[StringName] = [&"open_mouth", &"spinning", &"end_spin"]
+
+
 var card: MiniCard = null
 var is_spawned: bool = false
 var pending_anim: StringName = &""
+var use_fast_despawn: bool = false
+var fast_spawn_despawn_speed: int = 2.5
 
 @onready var joker: Sprite2D = $Joker
-@onready var mouth_label: Label = $Joker/MouthLabel
-@onready var card_label_1: Label = $Joker/CardLabel
-@onready var card_label_2: Label = $Joker/CardLabel2
+@onready var mouth_label: Label = $Control/MouthLabel
+@onready var card_label_1: Label = $Control/CardLabel
+@onready var card_label_2: Label = $Control/CardLabel2
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 
@@ -32,6 +37,8 @@ func play(anim: String = "RESET") -> void:
 		&"RESET":
 			reset()
 		&"idle":
+			if animation_player.current_animation == &"end_spin":
+				card_drawn.emit()
 			play_despawn()
 		&"spinning", &"end_spin":
 			start_anim(resolved)
@@ -51,11 +58,15 @@ func play_reaction(anim_name: StringName) -> void:
 		play_despawn()
 		return
 
+	var is_draw_anim: bool = resolved in DRAW_CARD_ANIMS
+	use_fast_despawn = not is_draw_anim
+
 	if not is_spawned or animation_player.current_animation == &"despawn":
 		pending_anim = resolved
 		is_spawned = true
 		joker.show()
-		animation_player.play(&"spawn")
+		var spawn_speed: float = 1.0 if is_draw_anim else float(maxi(fast_spawn_despawn_speed, 1))
+		animation_player.play(&"spawn", -1, spawn_speed)
 	else:
 		pending_anim = &""
 		start_anim(resolved)
@@ -63,8 +74,10 @@ func play_reaction(anim_name: StringName) -> void:
 
 ## Plays a specific animation directly on the AnimationPlayer.
 func start_anim(anim_name: StringName) -> void:
+	if anim_name in DRAW_CARD_ANIMS:
+		use_fast_despawn = false
 	joker.show()
-	animation_player.play(anim_name)
+	animation_player.play(anim_name, -1, 1.0)
 
 
 ## Plays the despawn animation and clears any transient shader/label state.
@@ -73,27 +86,30 @@ func play_despawn() -> void:
 	hide_labels()
 	joker.material = null
 	if not is_spawned:
+		use_fast_despawn = false
 		joker.hide()
 		reaction_finished.emit()
 		return
 	if animation_player.current_animation == &"despawn" and animation_player.is_playing():
 		return
-	animation_player.play(&"despawn")
+	var despawn_speed: float = float(maxi(fast_spawn_despawn_speed, 1)) if use_fast_despawn else 1.0
+	animation_player.play(&"despawn", -1, despawn_speed)
 
 
 ## Immediately resets and hides the Joker without playing despawn.
 func reset() -> void:
 	is_spawned = false
 	pending_anim = &""
+	use_fast_despawn = false
 	hide_labels()
 	joker.material = null
 	animation_player.stop()
 	joker.hide()
 
 
-## Called by the end_spin animation method track to notify battle_new that the drawn card is ready.
+## Kept for the end_spin animation method track; card_drawn is emitted when end_spin completes.
 func display_weapon() -> void:
-	card_drawn.emit()
+	pass
 
 
 ## Updates the rank text labels shown during the spinning/spit-out sequence.
@@ -157,11 +173,15 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 		&"spinning":
 			update_card_labels()
 			start_anim(&"end_spin")
-		&"crit", &"crit_expend", &"end_spin":
+		&"crit", &"crit_expend":
+			play_despawn()
+		&"end_spin":
+			card_drawn.emit()
 			play_despawn()
 		&"despawn":
 			is_spawned = false
 			pending_anim = &""
+			use_fast_despawn = false
 			hide_labels()
 			joker.material = null
 			joker.hide()

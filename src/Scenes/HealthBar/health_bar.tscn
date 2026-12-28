@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dog302hem61fg" path="res://Scenes/HealthBar/Art/bar_bg.png" id="4_rtyux"]
 [ext_resource type="Texture2D" uid="uid://eqtan3hqmx88" path="res://Scenes/HealthBar/Art/bar.png" id="5_bh56q"]
 [ext_resource type="Texture2D" uid="uid://uq7ibhun0qhr" path="res://Scenes/HealthBar/Art/health_shield.png" id="6_jiigs"]
+[ext_resource type="Texture2D" uid="uid://cg1dx1ms6q1rk" path="res://Scenes/HealthBar/Art/bar_flash.png" id="7_4frvv"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hs1ff"]
 content_margin_left = 10.0
@@ -77,6 +78,67 @@ _data = {
 &"wiggle": SubResource("Animation_wiggle")
 }
 
+[sub_resource type="Animation" id="Animation_jiigs"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:theme_override_colors/font_color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.78039217, 0.8627451, 0.8156863, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../MarginContainer/BarBackground/BarFill:texture")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("5_bh56q")]
+}
+
+[sub_resource type="Animation" id="Animation_4frvv"]
+resource_name = "flash"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:theme_override_colors/font_color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [Color(1, 1, 1, 1), Color(0.78039217, 0.8627451, 0.8156863, 1), Color(1, 1, 1, 1), Color(0.78039217, 0.8627451, 0.8156863, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../MarginContainer/BarBackground/BarFill:texture")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("7_4frvv"), ExtResource("5_bh56q"), ExtResource("7_4frvv"), ExtResource("5_bh56q")]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rtyux"]
+_data = {
+&"RESET": SubResource("Animation_jiigs"),
+&"flash": SubResource("Animation_4frvv")
+}
+
 [node name="HealthBar" type="PanelContainer" unique_id=459755135]
 anchors_preset = 3
 anchor_left = 1.0
@@ -96,6 +158,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="HBoxContainer" unique_id=1418650434]
 layout_mode = 2
 theme = ExtResource("3_4frvv")
+theme_override_colors/font_color = Color(0.78039217, 0.8627451, 0.8156863, 1)
 text = "HP 20/20"
 
 [node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=1433631870]
@@ -138,3 +201,7 @@ centered = false
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1137695023]
 libraries/ = SubResource("AnimationLibrary_hb")
+
+[node name="ColorFlashAnimationPlayer" type="AnimationPlayer" parent="." unique_id=1552028245]
+root_node = NodePath("../HBoxContainer/Label")
+libraries/ = SubResource("AnimationLibrary_rtyux")

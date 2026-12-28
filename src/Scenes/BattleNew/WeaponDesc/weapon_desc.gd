@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not displayed_weapon or not is_open:
+	if not displayed_weapon or not is_open or is_animating():
 		is_pressed = false
 		return
 
