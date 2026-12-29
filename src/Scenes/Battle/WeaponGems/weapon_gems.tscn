@@ -1,0 +1,304 @@
+[gd_scene format=3 uid="uid://b55u1tjo3a1ki"]
+
+[ext_resource type="Texture2D" uid="uid://dk6cqjfcjcngu" path="res://Scenes/Battle/WeaponGems/Art/gems.png" id="1_bhgh0"]
+[ext_resource type="Script" uid="uid://kwpm6hiv78hg" path="res://Scenes/Battle/WeaponGems/weapon_gems.gd" id="1_fmk88"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmk88"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(182, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oitjg"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(208, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jf5v"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(234, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bhic0"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(260, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bi62l"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(286, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oi2rn"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(156, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dxctq"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(130, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gap7c"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(0, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jg12"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(26, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x4tln"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(52, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qsl6e"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(78, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2y2nn"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(104, 0, 26, 50)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tftmo"]
+atlas = ExtResource("1_bhgh0")
+region = Rect2(26, 0, 26, 50)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_l3oqu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fmk88")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oitjg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jf5v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bhic0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bi62l")
+}],
+"loop": 0,
+"name": &"add",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oi2rn")
+}],
+"loop": 1,
+"name": &"add_hover",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dxctq")
+}],
+"loop": 0,
+"name": &"add_idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gap7c")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jg12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x4tln")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qsl6e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2y2nn")
+}],
+"loop": 0,
+"name": &"remove",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tftmo")
+}],
+"loop": 1,
+"name": &"remove_hover",
+"speed": 5.0
+}]
+
+[sub_resource type="Animation" id="Animation_fmk88"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(13, 3)]
+}
+
+[sub_resource type="Animation" id="Animation_oitjg"]
+resource_name = "shake"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimatedSprite2D:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(13, 3), Vector2(12, 3), Vector2(14, 3), Vector2(13, 3)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8jf5v"]
+_data = {
+&"RESET": SubResource("Animation_fmk88"),
+&"shake": SubResource("Animation_oitjg")
+}
+
+[node name="WeaponGems" type="HBoxContainer" unique_id=849064256]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_right = 186.0
+grow_vertical = 0
+script = ExtResource("1_fmk88")
+
+[node name="Control" type="Control" parent="." unique_id=1408359685]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control" unique_id=1499885951]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control" unique_id=558747740]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control2" type="Control" parent="." unique_id=570591903]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control2" unique_id=276740614]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control2" unique_id=1198747194]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control3" type="Control" parent="." unique_id=680686022]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control3" unique_id=787730200]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control3" unique_id=904055375]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control4" type="Control" parent="." unique_id=2023211656]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control4" unique_id=383021475]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control4" unique_id=841654555]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control5" type="Control" parent="." unique_id=1169342704]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control5" unique_id=1690779359]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control5" unique_id=2004913759]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control6" type="Control" parent="." unique_id=1828797002]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control6" unique_id=927207268]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control6" unique_id=1824763490]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control7" type="Control" parent="." unique_id=968169118]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control7" unique_id=1243144807]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control7" unique_id=725976390]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control8" type="Control" parent="." unique_id=1605423770]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control8" unique_id=470700713]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control8" unique_id=1213535071]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control9" type="Control" parent="." unique_id=1697866241]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control9" unique_id=219466727]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control9" unique_id=1858196503]
+libraries/ = SubResource("AnimationLibrary_8jf5v")
+
+[node name="Control10" type="Control" parent="." unique_id=1390047975]
+custom_minimum_size = Vector2(15, 28)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control10" unique_id=1438531165]
+position = Vector2(13, 3)
+sprite_frames = SubResource("SpriteFrames_l3oqu")
+autoplay = "default"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control10" unique_id=1146113799]
+libraries/ = SubResource("AnimationLibrary_8jf5v")

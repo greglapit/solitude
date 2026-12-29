@@ -1,6 +1,6 @@
 extends Weapon
 
-var turn_clock : Node2D
+var turn_clock : TurnClock
 
 func equip() -> void:
 	super()

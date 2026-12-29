@@ -2,7 +2,7 @@ extends Node2DScene
 
 @onready var background : AnimatedSprite2D = $Background
 @onready var animation_player : AnimationPlayer = $AnimationPlayer
-@onready var health_bar : HealthBar = $CanvasLayer/HealthBar
+@onready var health_bar : HealthBarNew = $CanvasLayer/HealthBar
 @onready var plus_heal_label : Label = $CanvasLayer/PlusHealLabel
 @onready var rest_button : TextureButton = $CanvasLayer/MarginContainer/RestButton
 @onready var journal_button : TextureButton = $CanvasLayer/MarginContainer2/JournalButton

@@ -113,8 +113,8 @@ func deselect() -> void:
 	return
 
 func damage(amount : int = 1) -> void:
-	damaged.emit()
 	durability -= amount
+	damaged.emit()
 	durability_indicator.update_durability(durability)
 	if durability <= 0:
 		free.emit(self)

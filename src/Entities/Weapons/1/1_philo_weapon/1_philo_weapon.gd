@@ -13,6 +13,9 @@ func _on_player_special_impact() -> void:
 		return
 	combat_data["hp_delta"] = heal_amt
 	hp_update.emit(combat_data["hp_delta"])
+	mini_equipped.used = true
+	mini_equipped.damage(1)
+	attack_impact.emit()
 	weapon_used.emit(self)
 	using_special = false
 

@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://cl762fo5nm3hx"]
+
+[ext_resource type="Script" uid="uid://2bb8hlfpppk2" path="res://Scenes/Battle/DurabilityInidicator/durability_indicator.gd" id="1_0oulk"]
+[ext_resource type="Texture2D" uid="uid://btqq1hts081o7" path="res://Scenes/Battle/DurabilityInidicator/Art/durability.png" id="2_3eiag"]
+
+[node name="DurabilityIndicator" type="HBoxContainer" unique_id=1521532660]
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 2
+script = ExtResource("1_0oulk")
+
+[node name="Control" type="Control" parent="." unique_id=1798004538]
+custom_minimum_size = Vector2(3, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Control" unique_id=1041510296]
+texture = ExtResource("2_3eiag")
+centered = false
+
+[node name="Control2" type="Control" parent="." unique_id=697114898]
+custom_minimum_size = Vector2(3, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Control2" unique_id=918535557]
+texture = ExtResource("2_3eiag")
+centered = false
+
+[node name="Control3" type="Control" parent="." unique_id=2088701013]
+custom_minimum_size = Vector2(3, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Control3" unique_id=253274635]
+texture = ExtResource("2_3eiag")
+centered = false
+
+[node name="Control4" type="Control" parent="." unique_id=926056240]
+custom_minimum_size = Vector2(3, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Control4" unique_id=27610390]
+texture = ExtResource("2_3eiag")
+centered = false
+
+[node name="Control5" type="Control" parent="." unique_id=354346075]
+custom_minimum_size = Vector2(3, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Control5" unique_id=413596270]
+texture = ExtResource("2_3eiag")
+centered = false

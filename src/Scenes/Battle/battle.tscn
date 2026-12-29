@@ -1,35 +1,61 @@
-[gd_scene format=3 uid="uid://0tk7al8pp3w"]
+[gd_scene format=3 uid="uid://dkoge0xyxyg64"]
 
-[ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="1_c8wje"]
-[ext_resource type="Script" uid="uid://bvnir8m4dq0uv" path="res://Scenes/Battle/battle.gd" id="1_o8bsx"]
-[ext_resource type="Texture2D" uid="uid://cmbcyj88a71q5" path="res://Scenes/Battle/Art/game_background.png" id="1_wqxgi"]
-[ext_resource type="PackedScene" uid="uid://bewmpgn4nhlxk" path="res://Entities/Player/player.tscn" id="2_3qw02"]
-[ext_resource type="PackedScene" uid="uid://dhcp5xhhbvfsa" path="res://Scenes/Battle/WeaponDisplay/weapon_display.tscn" id="2_en5gs"]
-[ext_resource type="PackedScene" uid="uid://dqstcqwmyk61d" path="res://Scenes/Battle/AttackButtons/crit_button.tscn" id="4_11mmy"]
-[ext_resource type="Texture2D" uid="uid://fni0n8450q3x" path="res://Scenes/Battle/AttackButtons/Art/button_background.png" id="4_17ekq"]
-[ext_resource type="Texture2D" uid="uid://dab06hwckatf2" path="res://Scenes/Battle/AttackButtons/Art/attack_button_up.png" id="5_rgg0r"]
-[ext_resource type="Texture2D" uid="uid://b2o2xbjprmy24" path="res://Scenes/Battle/AttackButtons/Art/attack_button_down.png" id="6_bch6i"]
-[ext_resource type="Texture2D" uid="uid://nsnsa5s7wqcy" path="res://Scenes/Battle/AttackButtons/Art/chain_button_up.png" id="7_bch6i"]
-[ext_resource type="Texture2D" uid="uid://eb7xsouy7gep" path="res://Scenes/Battle/AttackButtons/Art/chain_button_down.png" id="8_q43bu"]
-[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="11_q43bu"]
-[ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://Scenes/Battle/battle_camera_2d.tscn" id="13_ev1ic"]
-[ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="15_ojuhj"]
-[ext_resource type="Script" uid="uid://dmrkev573gsft" path="res://Entities/Items/item_icon.gd" id="16_yds2a"]
-[ext_resource type="Resource" uid="uid://cknaban57p60l" path="res://Entities/Items/Resources/tatter.tres" id="17_xxu1y"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xr7ht"]
-atlas = ExtResource("15_ojuhj")
-region = Rect2(0, 0, 32, 32)
+[ext_resource type="Script" uid="uid://cudk6fx3v7qhf" path="res://Scenes/Battle/battle.gd" id="1_uu5j5"]
+[ext_resource type="Texture2D" uid="uid://dqcgukumo4ink" path="res://Scenes/Battle/HandsDisplay/Art/hands_display.png" id="2_goja2"]
+[ext_resource type="Texture2D" uid="uid://8i2gegglf8yx" path="res://Scenes/Battle/Art/background.png" id="3_uu5j5"]
+[ext_resource type="FontFile" uid="uid://do7a0xcp3qcw1" path="res://Common/Fonts/Alkhemikal.ttf" id="3_w6i4q"]
+[ext_resource type="PackedScene" uid="uid://bc1axq7elqf3" path="res://Scenes/HealthBar/health_bar.tscn" id="5_w6i4q"]
+[ext_resource type="Theme" uid="uid://c1tn6nqluw762" path="res://Common/Themes/UI_theme.tres" id="6_ccl7x"]
+[ext_resource type="Texture2D" uid="uid://cng4c1atl8hc1" path="res://Scenes/Battle/Art/armory_bg.png" id="6_os4eb"]
+[ext_resource type="Texture2D" uid="uid://d28h0a8vthfyb" path="res://Scenes/Battle/Buttons/Art/red_button.png" id="7_mun7n"]
+[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
+[ext_resource type="Texture2D" uid="uid://bxtfa2cs87gg0" path="res://Scenes/Battle/Buttons/Art/blue_button.png" id="8_sdmf2"]
+[ext_resource type="PackedScene" uid="uid://dew8lbyl7c7vt" path="res://Scenes/Battle/CritIndicator/crit_indicator.tscn" id="9_criti"]
+[ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="10_jd38g"]
+[ext_resource type="PackedScene" uid="uid://4kcu0wj676na" path="res://Scenes/Battle/JokerReactions/joker_reactions.tscn" id="10_jkrsc"]
+[ext_resource type="PackedScene" uid="uid://b55u1tjo3a1ki" path="res://Scenes/Battle/WeaponGems/weapon_gems.tscn" id="11_3wx3e"]
+[ext_resource type="PackedScene" uid="uid://cl4bgxawagw25" path="res://Scenes/Battle/WeaponDesc/weapon_desc.tscn" id="11_wdesc"]
+[ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="15_gnsnm"]
+[ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://Scenes/Battle/battle_camera_2d.tscn" id="16_4aev6"]
+[ext_resource type="PackedScene" uid="uid://bewmpgn4nhlxk" path="res://Entities/Player/player.tscn" id="17_34pf4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7e3i2"]
-shader = ExtResource("1_c8wje")
+shader = ExtResource("15_gnsnm")
 shader_parameter/radius = 1.0
 shader_parameter/speed = 10.0
-shader_parameter/effect_color = Color(0.251, 0, 0, 1)
-shader_parameter/threshold = 0.5
-shader_parameter/opacity = 1.0
+shader_parameter/effect_color = Color(0, 0, 0, 0.2509804)
+shader_parameter/threshold = 0.1570000549574999
+shader_parameter/opacity = 0.25
 shader_parameter/pixel_size = 2.0
 shader_parameter/NumDivisions = 32
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_goja2"]
+content_margin_left = 8.0
+content_margin_right = 10.0
+texture = ExtResource("2_goja2")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 8.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_q7ojd"]
+texture = ExtResource("6_os4eb")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jiigs"]
+atlas = ExtResource("7_mun7n")
+region = Rect2(0, 0, 91, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4frvv"]
+atlas = ExtResource("7_mun7n")
+region = Rect2(91, 0, 91, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sdmf2"]
+atlas = ExtResource("8_sdmf2")
+region = Rect2(0, 0, 91, 23)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5e6vv"]
+atlas = ExtResource("8_sdmf2")
+region = Rect2(91, 0, 91, 23)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ev1ic"]
 
@@ -83,7 +109,7 @@ damping_max = 100.00001
 scale_min = 0.5
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g0m8i"]
-atlas = ExtResource("15_ojuhj")
+atlas = ExtResource("10_jd38g")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="Curve" id="Curve_ojuhj"]
@@ -116,7 +142,7 @@ scale_max = 0.5
 alpha_curve = SubResource("CurveTexture_g0m8i")
 
 [node name="Battle" type="Node2D" unique_id=37975594]
-script = ExtResource("1_o8bsx")
+script = ExtResource("1_uu5j5")
 
 [node name="SpamTimer" type="Timer" parent="." unique_id=801915524]
 one_shot = true
@@ -127,174 +153,178 @@ autostart = true
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1595769166]
 
-[node name="CritButton" parent="UI" unique_id=30877568 groups=["UI"] instance=ExtResource("4_11mmy")]
-offset_left = 399.0
-offset_top = 209.0
-offset_right = 463.0
-offset_bottom = 273.0
-
-[node name="AttackButtons" type="PanelContainer" parent="UI" unique_id=115089341 groups=["UI"]]
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
+[node name="PixelFogShader" type="ColorRect" parent="UI" unique_id=1807977809 groups=["UI"]]
+material = SubResource("ShaderMaterial_7e3i2")
+custom_minimum_size = Vector2(559.645, 0)
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -258.0
-offset_top = 91.0
-offset_right = -169.0
-offset_bottom = 180.0
-grow_horizontal = 0
+anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
-
-[node name="ButtonBackground" type="TextureRect" parent="UI/AttackButtons" unique_id=174482364]
-layout_mode = 2
-texture = ExtResource("4_17ekq")
-stretch_mode = 4
-
-[node name="MarginContainer" type="MarginContainer" parent="UI/AttackButtons" unique_id=1220675956]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 9
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 6
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/AttackButtons/MarginContainer" unique_id=2139052137]
-layout_mode = 2
-theme_override_constants/separation = 1
-
-[node name="PanelContainer2" type="PanelContainer" parent="UI/AttackButtons/MarginContainer/VBoxContainer" unique_id=402631278]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="ChainButton" type="TextureButton" parent="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2" unique_id=1892671056]
-layout_mode = 2
-texture_normal = ExtResource("7_bch6i")
-texture_pressed = ExtResource("8_q43bu")
-texture_disabled = ExtResource("8_q43bu")
-stretch_mode = 4
-
-[node name="CenterContainer" type="CenterContainer" parent="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2/ChainButton" unique_id=333292537]
-layout_mode = 0
-offset_right = 67.0
-offset_bottom = 36.0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2/ChainButton/CenterContainer" unique_id=784080788]
+[node name="HandsLabel" type="PanelContainer" parent="UI" unique_id=1184027750 groups=["UI"]]
+offset_right = 91.0
+offset_bottom = 16.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_goja2")
+
+[node name="Label" type="Label" parent="UI/HandsLabel" unique_id=1849621999]
 layout_mode = 2
-theme_override_constants/line_spacing = -6
-text = "CHAIN ATTACK
-[C]"
+theme_override_colors/font_color = Color(0.67058825, 0.5803922, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("3_w6i4q")
+text = "HANDS: XX/XX"
 horizontal_alignment = 1
 
-[node name="PanelContainer" type="PanelContainer" parent="UI/AttackButtons/MarginContainer/VBoxContainer" unique_id=1479625479]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="AttackButton" type="TextureButton" parent="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer" unique_id=2038194524]
-layout_mode = 2
-texture_normal = ExtResource("5_rgg0r")
-texture_pressed = ExtResource("6_bch6i")
-texture_disabled = ExtResource("6_bch6i")
-stretch_mode = 4
-
-[node name="CenterContainer" type="CenterContainer" parent="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer/AttackButton" unique_id=1385014713]
-layout_mode = 0
-offset_right = 67.0
-offset_bottom = 37.0
+[node name="BottomRightUI" type="VBoxContainer" parent="UI" unique_id=1148080495]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -77.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer/AttackButton/CenterContainer" unique_id=1598512560]
+[node name="JokerReactions" parent="UI/BottomRightUI" unique_id=2022975148 groups=["UI"] instance=ExtResource("10_jkrsc")]
+z_index = 1
 layout_mode = 2
-text = "ATTACK [V]"
 
-[node name="WeaponDisplay" parent="UI" unique_id=2124456606 groups=["UI"] instance=ExtResource("2_en5gs")]
+[node name="MiniCardContainer" type="Control" parent="UI/BottomRightUI" unique_id=825787941]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
 
-[node name="TatterCount" type="Control" parent="UI" unique_id=1252679269]
-layout_mode = 3
+[node name="PanelContainer" type="PanelContainer" parent="UI/BottomRightUI/MiniCardContainer" unique_id=795801029]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_q7ojd")
+
+[node name="ArmoryCapacityLabel" type="Label" parent="UI/BottomRightUI/MiniCardContainer" unique_id=820821374]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_top = -29.0
+offset_right = 20.0
+offset_bottom = -15.0
+grow_horizontal = 2
+theme = ExtResource("6_ccl7x")
+text = "0/3"
+horizontal_alignment = 1
+
+[node name="HealthBar" parent="UI/BottomRightUI" unique_id=459755135 instance=ExtResource("5_w6i4q")]
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="BottomCenterUI" type="HBoxContainer" parent="UI" unique_id=583966522 groups=["UI"]]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -119.0
+offset_top = -40.0
+offset_right = 119.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 0
+
+[node name="CritContainer" type="MarginContainer" parent="UI/BottomCenterUI" unique_id=2054455226]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/margin_right = 4
+
+[node name="CritIndicator" parent="UI/BottomCenterUI/CritContainer" unique_id=2054455225 groups=["UI"] instance=ExtResource("9_criti")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/BottomCenterUI" unique_id=579140497]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="AttackButton" type="TextureButton" parent="UI/BottomCenterUI/HBoxContainer" unique_id=709648291]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_jiigs")
+texture_pressed = SubResource("AtlasTexture_4frvv")
+texture_disabled = SubResource("AtlasTexture_4frvv")
+
+[node name="ChainButton" type="TextureButton" parent="UI/BottomCenterUI/HBoxContainer" unique_id=1391357422]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_sdmf2")
+texture_pressed = SubResource("AtlasTexture_5e6vv")
+texture_disabled = SubResource("AtlasTexture_5e6vv")
+
+[node name="RightSpacer" type="Control" parent="UI/BottomCenterUI" unique_id=2054455227]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TurnClock" parent="UI" unique_id=1006848891 groups=["UI"] instance=ExtResource("7_xhtlo")]
+
+[node name="BottomLeftUI" type="VBoxContainer" parent="UI" unique_id=37231953]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -81.0
-offset_right = 40.0
-offset_bottom = -41.0
+offset_top = -121.0
+offset_right = 219.0
 grow_vertical = 0
+theme_override_constants/separation = 1
+alignment = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="UI/TatterCount" unique_id=1947331101]
-layout_mode = 0
-offset_top = 14.0
-offset_right = 54.0
-offset_bottom = 40.0
-theme_override_constants/margin_left = 5
+[node name="MarginContainer" type="MarginContainer" parent="UI/BottomLeftUI" unique_id=1139405898]
+layout_mode = 2
+theme_override_constants/margin_left = 15
 
-[node name="PanelContainer" type="PanelContainer" parent="UI/TatterCount/MarginContainer" unique_id=1282072937]
+[node name="WeaponGems" parent="UI/BottomLeftUI/MarginContainer" unique_id=849064256 instance=ExtResource("11_3wx3e")]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/TatterCount/MarginContainer/PanelContainer" unique_id=1578403646]
+[node name="WeaponDesc" parent="UI/BottomLeftUI" unique_id=1657071913 groups=["UI"] instance=ExtResource("11_wdesc")]
 layout_mode = 2
-theme_override_constants/separation = -3
 
-[node name="ItemIcon" type="TextureRect" parent="UI/TatterCount/MarginContainer/PanelContainer/HBoxContainer" unique_id=1904938194]
-layout_mode = 2
-texture = SubResource("AtlasTexture_xr7ht")
-expand_mode = 3
-stretch_mode = 4
-script = ExtResource("16_yds2a")
-item = ExtResource("17_xxu1y")
-metadata/_custom_type_script = "uid://dmrkev573gsft"
+[node name="Background" type="Sprite2D" parent="." unique_id=913336189]
+texture = ExtResource("3_uu5j5")
 
-[node name="TatterLabel" type="Label" parent="UI/TatterCount/MarginContainer/PanelContainer/HBoxContainer" unique_id=54441747]
-layout_mode = 2
-text = "0"
+[node name="BattleCamera2D" parent="." unique_id=1195768831 instance=ExtResource("16_4aev6")]
 
-[node name="TurnClock" parent="UI" unique_id=2046317109 groups=["UI"] instance=ExtResource("11_q43bu")]
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-grow_vertical = 2
-
-[node name="Hands" type="MarginContainer" parent="UI" unique_id=624246959]
-offset_right = 31.0
-offset_bottom = 14.0
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 5
-
-[node name="Label" type="Label" parent="UI/Hands" unique_id=5679931]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Hands: XX/XX"
-
-[node name="Background" type="Node2D" parent="." unique_id=1951546377]
-
-[node name="TextureRect" type="TextureRect" parent="Background" unique_id=1751131861 groups=["UI"]]
-offset_left = -171.0
-offset_top = -85.0
-offset_right = 649.0
-offset_bottom = 455.0
-texture = ExtResource("1_wqxgi")
-
-[node name="PixelFogShader" type="ColorRect" parent="Background" unique_id=1807977809 groups=["UI"]]
-material = SubResource("ShaderMaterial_7e3i2")
-offset_left = -203.0
-offset_top = -82.0
-offset_right = 708.0
-offset_bottom = 441.0
-mouse_filter = 2
-
-[node name="BattleCamera2D" parent="." unique_id=1195768831 instance=ExtResource("13_ev1ic")]
-
-[node name="Player" parent="." unique_id=832279553 instance=ExtResource("2_3qw02")]
+[node name="Player" parent="." unique_id=832279553 instance=ExtResource("17_34pf4")]
 z_index = 10
-position = Vector2(240, 227)
-
-[node name="ArmoryPosition" type="Marker2D" parent="." unique_id=825787940]
-position = Vector2(250, 335)
+position = Vector2(2, 52)
 
 [node name="EnemyTargetPosition" type="Marker2D" parent="." unique_id=594326017]
-position = Vector2(250, 80)
+position = Vector2(0, -80)
+
+[node name="EnemyPosition2" type="Marker2D" parent="EnemyTargetPosition" unique_id=1412000002]
+position = Vector2(-35, -10)
+
+[node name="EnemyPosition3" type="Marker2D" parent="EnemyTargetPosition" unique_id=1412000003]
+position = Vector2(30, -20)
+
+[node name="EnemyPosition4" type="Marker2D" parent="EnemyTargetPosition" unique_id=1412000004]
+position = Vector2(-65, -30)
+
+[node name="EnemyPosition5" type="Marker2D" parent="EnemyTargetPosition" unique_id=1412000005]
+position = Vector2(65, -30)
+
+[node name="EnemyPosition6" type="Marker2D" parent="EnemyTargetPosition" unique_id=1412000006]
+position = Vector2(-95, -50)
+
+[node name="EnemyPosition7" type="Marker2D" parent="EnemyTargetPosition" unique_id=1412000007]
+position = Vector2(100, -40)
 
 [node name="FireworkGPUParticles2D" type="GPUParticles2D" parent="." unique_id=1599037541]
 material = SubResource("CanvasItemMaterial_ev1ic")
-position = Vector2(241, 282)
+position = Vector2(-2, 127)
 emitting = false
 amount = 2
 sub_emitter = NodePath("../BurstGPUParticles2D2")
@@ -311,7 +341,7 @@ process_material = SubResource("ParticleProcessMaterial_pcxeh")
 
 [node name="TattersGPUParticles2D" type="GPUParticles2D" parent="." unique_id=1754541793]
 visible = false
-position = Vector2(250, 80)
+position = Vector2(0, -80)
 emitting = false
 amount = 4
 texture = SubResource("AtlasTexture_g0m8i")
@@ -320,8 +350,6 @@ one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_yds2a")
 
-[connection signal="timeout" from="SpamTimer" to="." method="_on_spam_timer_timeout"]
 [connection signal="timeout" from="InputFailsafeTimer" to="." method="_on_input_failsafe_timer_timeout"]
-[connection signal="pressed" from="UI/CritButton" to="." method="_on_crit_button_pressed"]
-[connection signal="pressed" from="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2/ChainButton" to="." method="_on_chain_button_pressed"]
-[connection signal="pressed" from="UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer/AttackButton" to="." method="_on_attack_button_pressed"]
+[connection signal="pressed" from="UI/BottomCenterUI/HBoxContainer/AttackButton" to="." method="_on_attack_button_pressed"]
+[connection signal="pressed" from="UI/BottomCenterUI/HBoxContainer/ChainButton" to="." method="_on_chain_button_pressed"]

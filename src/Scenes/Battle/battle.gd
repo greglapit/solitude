@@ -1,9 +1,8 @@
-class_name Battle
 extends Node2DScene
 
 signal pause_input_update(val: bool)
 
-const DRAG_THRESHOLD: float = 2.0
+const DRAG_THRESHOLD: float = 1.0
 const SELECT_COOLDOWN_DURATION: float = 0.2
 const FAILSAFE_LOCK_TIMEOUT: float = 3.0
 
@@ -27,7 +26,6 @@ var crits_stored: int = 0: # Number of crits stored
 var drawing: bool = false # Turned on when drawing started, off when it ends
 var chaining: bool = false # Turned on when chain attack is occurring
 var pausing_weapons: Array[Weapon] = [] # Weapon pausing chaining for effects to take place
-var tatter_tween: Tween # Tween for animating tatter count cleanly
 var combat_data: Dictionary = {
 	"hp_delta": 0,
 	"durability_delta": 0,
@@ -47,10 +45,13 @@ var enemy_just_attacked: bool = false
 
 # MiniCard dragging and equipping
 var click_pos: Vector2 = Vector2.ZERO
+var drag_offset: Vector2 = Vector2.ZERO
+var pressed_card: MiniCard = null
 var dragging: bool = false
 var dragged_card: MiniCard = null
 var select_on_cooldown: bool = false
 var select_cooldown_token: int = 0
+var align_cards_tween: Tween = null
 
 # Failsafe
 var locked_idle_duration: float = 0.0
@@ -61,7 +62,7 @@ var curr_round: int = 1
 var max_rounds: int = 5
 
 # DEV TOOLS
-var crit_infinite: bool = true:
+var crit_infinite: bool = false:
 	set(value):
 		crit_infinite = value
 		if crit_infinite:
@@ -71,30 +72,22 @@ var crit_infinite: bool = true:
 @onready var tatters_particle: GPUParticles2D = $TattersGPUParticles2D # DEPRECATED
 
 @onready var player: Player = $Player
-@onready var weapons_display: WeaponDisplay = $UI/WeaponDisplay
-@onready var health_bar: PanelContainer = $UI/HealthBar
-@onready var tatter_count: Control = $UI/TatterCount
-@onready var tatter_count_label: Label = $UI/TatterCount/MarginContainer/PanelContainer/HBoxContainer/TatterLabel
-@onready var chain_button: TextureButton = $UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer2/ChainButton
-@onready var attack_button: TextureButton = $UI/AttackButtons/MarginContainer/VBoxContainer/PanelContainer/AttackButton
-@onready var attack_buttons_ui: PanelContainer = $UI/AttackButtons
-@onready var crit_button: TextureButton = $UI/CritButton
-@onready var turn_clock: TurnClock = $UI/TurnClock
-@onready var hands_label: Label = $UI/Hands/Label
+@onready var weapon_desc: WeaponDesc = get_node_or_null("UI/BottomLeftUI/WeaponDesc") as WeaponDesc
+@onready var weapon_gems: WeaponGems = get_node_or_null("UI/BottomLeftUI/MarginContainer/WeaponGems") as WeaponGems
+@onready var joker_reactions: JokerReactions = get_node_or_null("UI/BottomRightUI/JokerReactions") as JokerReactions
+@onready var health_bar: PanelContainer = get_node_or_null("UI/BottomRightUI/HealthBar") as PanelContainer
+@onready var chain_button: TextureButton = get_node_or_null("UI/BottomCenterUI/HBoxContainer/ChainButton") as TextureButton
+@onready var attack_button: TextureButton = get_node_or_null("UI/BottomCenterUI/HBoxContainer/AttackButton") as TextureButton
+@onready var crit_indicator: CritIndicator = get_node_or_null("UI/BottomCenterUI/CritContainer/CritIndicator") as CritIndicator
+@onready var turn_clock: TurnClock = get_node_or_null("UI/TurnClock") as TurnClock
+@onready var hands_label: Label = get_node_or_null("UI/HandsLabel/Label") as Label
 @onready var spam_timer: Timer = $SpamTimer
 @onready var input_failsafe_timer: Timer = $InputFailsafeTimer
 @onready var camera: Camera2D = $BattleCamera2D
-@onready var armory_position: Vector2 = $ArmoryPosition.position
-@onready var enemy_target_pos: Vector2 = $EnemyTargetPosition.position
-@onready var enemy_positions: Array[Vector2] = [
-	enemy_target_pos,
-	enemy_target_pos - Vector2(35, 10),
-	enemy_target_pos - Vector2(-30, 20),
-	Vector2.ZERO,
-	Vector2.ZERO,
-	Vector2.ZERO,
-	Vector2.ZERO,
-]
+@onready var mini_card_container: Control = $UI/BottomRightUI/MiniCardContainer
+@onready var armory_capacity_label: Label = get_node_or_null("UI/BottomRightUI/MiniCardContainer/ArmoryCapacityLabel") as Label
+@onready var enemy_target_pos_node: Marker2D = $EnemyTargetPosition
+@onready var enemy_positions: Array[Vector2] = get_enemy_positions()
 
 
 # === Built In =================================================================
@@ -108,13 +101,51 @@ func _ready() -> void:
 	hp = Globals.hp
 	if crit_infinite:
 		crits_stored = 3
-	hands_label.text = "Hands: %d/%d" % [curr_round, max_rounds]
+	if is_instance_valid(hands_label):
+		hands_label.text = "Hands: %d/%d" % [curr_round, max_rounds]
 	Globals.recalculate_rank_weights()
 
 	load_armory()
-	load_weapons_display()
+	connect_battle_ui()
+	if is_instance_valid(player):
+		player.clicked.connect(_on_player_clicked)
+	if is_instance_valid(mini_card_container):
+		mini_card_container.resized.connect(_on_mini_card_container_resized)
 	equip_mini_card(null)
-	update_tatters()
+	align_mini_cards.call_deferred(false)
+	update_cards_highlight()
+	update_armory_capacity()
+	
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(pressed_card):
+		pressed_card = null
+		return
+
+	if pause_input or pressed_card.used:
+		pressed_card = null
+		dragging = false
+		dragged_card = null
+		return
+
+	if event is InputEventMouseMotion:
+		var mouse_pos: Vector2 = get_viewport().get_mouse_position()
+		if not dragging and mouse_pos.distance_to(click_pos) >= DRAG_THRESHOLD:
+			dragging = true
+			dragged_card = pressed_card
+			dragged_card.deselect()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		var released_card: MiniCard = pressed_card
+		pressed_card = null
+		if not dragging:
+			equip_mini_card(released_card)
+			spam_timer.wait_time = 0.5
+			spam_timer.start()
+		else:
+			dragging = false
+			dragged_card = null
+			var return_tween: Tween = align_mini_cards()
+			start_drag_return_select_cooldown(return_tween)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -124,7 +155,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("draw_button"):
 		if actions <= 0:
 			return
-		_on_draw_button_pressed()
+		request_draw()
 	elif event.is_action_pressed("attack_button"):
 		_on_attack_button_pressed()
 	elif event.is_action_pressed("chain_button"):
@@ -140,19 +171,29 @@ func _process(_delta: float) -> void:
 		# Failsafe to stop dragging when not holding button
 		if not Input.is_action_pressed("left_click"):
 			dragging = false
+			pressed_card = null
 			var return_tween: Tween = align_mini_cards()
 			start_drag_return_select_cooldown(return_tween)
 			dragged_card = null
 		else:
 			dragged_card.deselect()
-			dragged_card.z_index = 12
-			dragged_card.position = get_global_mouse_position()
+			dragged_card.z_index += 1
+			dragged_card.position = mini_card_container.get_local_mouse_position() + drag_offset
 
 #endregion
 
 
 # === Helper Methods ===========================================================
 #region
+
+## Collects enemy slot positions from EnemyTargetPosition and its child Marker2Ds
+func get_enemy_positions() -> Array[Vector2]:
+	var positions: Array[Vector2] = [to_local(enemy_target_pos_node.global_position)]
+	for child: Node in enemy_target_pos_node.get_children():
+		if child is Marker2D:
+			positions.append(to_local((child as Marker2D).global_position))
+	return positions
+
 
 ## Returns all valid, alive Enemy nodes currently in battle
 func get_active_enemies() -> Array[Enemy]:
@@ -179,9 +220,14 @@ func sort_cards_by_position(cards: Array) -> void:
 	)
 
 
-## Determines if a dragged card position is over the weapon display drop zone
-func is_over_weapon_display(pos: Vector2) -> bool:
-	return pos.x > 490
+## Returns the center of MiniCardContainer in its local coordinates
+func get_armory_center() -> Vector2:
+	var target_size: Vector2 = mini_card_container.size
+	if target_size.x <= 0.0 and is_instance_valid(health_bar):
+		target_size.x = health_bar.get_combined_minimum_size().x
+	if target_size.y <= 0.0:
+		target_size.y = mini_card_container.custom_minimum_size.y
+	return target_size * 0.5
 
 
 ## Connects standard interaction and lifecycle signals for a MiniCard
@@ -191,6 +237,7 @@ func connect_mini_card_signals(mini_card: MiniCard) -> void:
 	mini_card.mouse_exited.connect(_on_mini_card_mouse_exited.bind(mini_card))
 	mini_card.damaged.connect(_on_mini_card_damaged.bind(mini_card))
 	mini_card.free.connect(_on_mini_card_free)
+	mini_card.tree_exited.connect(_on_mini_card_tree_exited)
 
 
 ## Connects battle and weapon signals for a spawned Enemy
@@ -215,9 +262,12 @@ func connect_enemy_signals(enemy: Enemy) -> void:
 #region
 
 func initialize() -> void:
-	weapons_display.animation_player.play("joker_show")
 	spawn_enemy(3)
-	await weapons_display.animation_player.animation_finished
+
+	for card: MiniCard in get_hand_cards():
+		connect_mini_card_signals(card)
+
+	update_cards_highlight()
 	pause_input = false
 
 
@@ -228,15 +278,20 @@ func end_round() -> void:
 		end_battle()
 		return
 
-	hands_label.text = "Hands: %d/%d" % [curr_round, max_rounds]
+	if is_instance_valid(hands_label):
+		hands_label.text = "Hands: %d/%d" % [curr_round, max_rounds]
 	spawn_enemy(3)
 
 
 func end_battle() -> void:
 	battle_ending = true
 	pause_input = true
-	weapons_display.buttons_disable()
-	weapons_display.play("RESET")
+	if is_instance_valid(weapon_desc):
+		weapon_desc.play(&"RESET")
+	if is_instance_valid(weapon_gems):
+		weapon_gems.hide()
+	if is_instance_valid(joker_reactions):
+		joker_reactions.play(&"RESET")
 	player.play("base_bow")
 	await player.anim_finished
 	firework_particle.emitting = true
@@ -278,12 +333,15 @@ func active_weapon(_weapon: Weapon = null) -> void:
 		_weapon.active = true
 
 
-func load_weapons_display() -> void:
-	weapons_display.drawn.connect(_on_draw_button_pressed)
-	weapons_display.weapon_box_click.connect(_on_weapon_box_click)
-	weapons_display.cut.connect(_on_cut_button_pressed)
-	weapons_display.socket.connect(_on_socket_button_pressed)
-	weapons_display.weapon_display_update.connect(_on_weapon_display_update)
+func connect_battle_ui() -> void:
+	if is_instance_valid(weapon_desc):
+		weapon_desc.weapon_box_click.connect(_on_weapon_desc_clicked)
+		weapon_desc.special_clicked.connect(_on_special_name_clicked)
+	if is_instance_valid(weapon_gems):
+		weapon_gems.gem_added.connect(_on_weapon_gem_added)
+		weapon_gems.gem_removed.connect(_on_weapon_gem_removed)
+	if is_instance_valid(joker_reactions):
+		joker_reactions.card_drawn.connect(_on_joker_card_drawn)
 
 
 func reset_globals() -> void:
@@ -299,7 +357,7 @@ func spawn_enemy(num: int = 1, enemy_data: Dictionary = {}) -> void:
 		var enemy: Enemy = Enemy.new_enemy(MiniCard.Suits.HEART, range(1, 6)) # 2 * (2 + randi() % 2)
 		var pos_idx: int = clamp(enemies.size(), 0, enemy_positions.size() - 1)
 		enemy.position = enemy_positions[pos_idx]
-		enemy.z_index -= enemies.size() - 1
+		enemy.z_index = 8 - pos_idx
 
 		if enemy_data:
 			for prop: String in enemy_data.keys():
@@ -312,6 +370,7 @@ func spawn_enemy(num: int = 1, enemy_data: Dictionary = {}) -> void:
 		await get_tree().create_timer(0.2).timeout
 
 	await align_enemies(false)
+	update_crit_indicator()
 
 
 func align_enemies(tweening: bool = true) -> void:
@@ -324,14 +383,14 @@ func align_enemies(tweening: bool = true) -> void:
 	if tweening:
 		var tween: Tween = create_tween().set_parallel(true)
 		for i: int in target_count:
-			tween.tween_property(enemies[i], "position", enemy_positions[i], 0.3) \
+			tween.tween_property(enemies[i], "global_position", to_global(enemy_positions[i]), 0.3) \
 					.set_trans(Tween.TRANS_SINE) \
 					.set_ease(Tween.EASE_OUT)
 		await tween.finished
 	else:
 		for i: int in target_count:
-			enemies[i].position = enemy_positions[i]
-			enemies[i].z_index = 5 - i
+			enemies[i].global_position = to_global(enemy_positions[i])
+			enemies[i].z_index = 8 - i
 
 
 func initiate_combat() -> void:
@@ -368,17 +427,58 @@ func initiate_combat() -> void:
 #-------------------------------------------------------------------------------
 #region
 
-func update_crit_button() -> void:
-	crit_button.spawn(crits_stored > 0)
-	crit_button.update_crits_stored(crits_stored)
+func can_use_special() -> bool:
+	return (
+			curr_weapon != null
+			and is_instance_valid(mini_equipped)
+			and curr_weapon.has_special
+			and curr_weapon.has_valid_spec_target(get_active_enemies())
+			and crits_stored >= curr_weapon.special_cost
+	)
 
-	var active_enemies: Array[Enemy] = get_active_enemies()
 
-	# Crit Button enable/disable
-	crit_button.enable(false)
-	if curr_weapon and curr_weapon.has_special and curr_weapon.has_valid_spec_target(active_enemies):
-		if crits_stored >= curr_weapon.special_cost:
-			crit_button.enable()
+func update_crit_indicator() -> void:
+	if is_instance_valid(crit_indicator):
+		crit_indicator.update_crits(crits_stored)
+	if is_instance_valid(weapon_desc):
+		if is_instance_valid(curr_weapon) and curr_weapon.has_special:
+			weapon_desc.update_crit_cost(curr_weapon.special_cost, crits_stored)
+		weapon_desc.set_special_usable(can_use_special())
+
+
+func update_cards_highlight() -> void:
+	if not is_instance_valid(player):
+		return
+	var hand_cards: Array[MiniCard] = get_hand_cards()
+	var can_draw: bool = actions > 0 and hand_cards.size() + int(mini_equipped != null) < Globals.max_draw
+	player.set_cards_highlight(hand_cards.is_empty() and mini_equipped == null and can_draw)
+
+
+func update_armory_capacity() -> void:
+	if not is_inside_tree() or not is_instance_valid(armory_capacity_label):
+		return
+	var equipped_count: int = int(is_instance_valid(mini_equipped) and not mini_equipped.is_queued_for_deletion())
+	var current_count: int = get_hand_cards().size() + equipped_count
+	armory_capacity_label.text = "%d/%d" % [current_count, Globals.max_draw]
+
+
+func update_weapon_gems() -> void:
+	if not is_instance_valid(weapon_gems):
+		return
+	var show_gems: bool = (
+			curr_weapon != null
+			and is_instance_valid(mini_equipped)
+			and is_instance_valid(weapon_desc)
+			and weapon_desc.is_open
+	)
+	if not show_gems:
+		weapon_gems.hide()
+		return
+	weapon_gems.show()
+	var can_modify: bool = actions >= 1 and mini_equipped.durability > 1
+	var allow_add: bool = Globals.armory.keys().has(mini_equipped.rank + 1)
+	var allow_remove: bool = Globals.armory.keys().has(mini_equipped.rank - 1)
+	weapon_gems.update_gems(mini_equipped.rank, can_modify, allow_add, allow_remove)
 
 
 ## Waits for any weapons undergoing pause effects, with timeout safety
@@ -394,13 +494,22 @@ func weapon_pause(max_wait_time: float = 5.0) -> void:
 
 
 func update_attack_buttons() -> void:
+	if not is_instance_valid(attack_button) or not is_instance_valid(chain_button):
+		return
 	var active_enemies: Array[Enemy] = get_active_enemies()
-	var can_attack: bool = mini_equipped != null and not chaining and not active_enemies.is_empty()
+	var can_attack: bool = (
+			curr_weapon != null
+			and is_instance_valid(mini_equipped)
+			and not chaining
+			and not active_enemies.is_empty()
+	)
 	attack_button.disabled = not can_attack
 	chain_button.disabled = not can_attack
 
 
 func update_turn_clock() -> void:
+	if not is_instance_valid(turn_clock):
+		return
 	# Flip clock if turn order is flipped
 	var tween: Tween = create_tween()
 	tween.tween_property(turn_clock, "scale", Vector2(1, 1 - 2 * int(turn_order_flipped)), 0.3) \
@@ -428,33 +537,6 @@ func update_turn_clock() -> void:
 	else:
 		turn_clock.show_turn(turn_clock.turn.UP)
 
-
-func update_tatters() -> void:
-	if not Globals.inventory.has("tatter"):
-		tatter_count.hide()
-		return
-
-	tatter_count.show()
-	var target_count: int = Globals.inventory["tatter"].count
-	var current_displayed: int = int(tatter_count_label.text) if tatter_count_label.text.is_valid_int() else 0
-
-	if tatter_tween and tatter_tween.is_valid():
-		tatter_tween.kill()
-
-	if current_displayed == target_count:
-		tatter_count_label.text = str(target_count)
-		return
-
-	var duration: float = clampf(absi(target_count - current_displayed) * 0.05, 0.1, 0.5)
-	tatter_tween = create_tween()
-	tatter_tween.tween_method(
-			func(val: int) -> void:
-					tatter_count_label.text = str(val),
-			current_displayed,
-			target_count,
-			duration
-	)
-
 #endregion
 
 
@@ -476,11 +558,21 @@ func is_resolving() -> bool:
 	if drawing:
 		return true
 
-	# Weapons display animating (non-idle actions like opening mouth, showing, spinning, etc.)
-	if is_instance_valid(weapons_display) and is_instance_valid(weapons_display.animation_player):
-		var wd_anim: String = weapons_display.animation_player.current_animation
-		if weapons_display.animation_player.is_playing() and not wd_anim.is_empty() and wd_anim != "RESET" and not wd_anim.contains("idle"):
-			return true
+	# Weapon description popup animating (open / close)
+	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
+		return true
+
+	# Weapon gems add/remove animation in progress
+	if is_instance_valid(weapon_gems) and weapon_gems.is_animating:
+		return true
+
+	# Joker reaction animation in progress
+	if is_instance_valid(joker_reactions) and joker_reactions.is_animating():
+		return true
+
+	# Crit indicator pip animation in progress
+	if is_instance_valid(crit_indicator) and crit_indicator.is_animating():
+		return true
 
 	# Weapons pausing combat for visual effects
 	if not pausing_weapons.is_empty():
@@ -509,14 +601,6 @@ func is_resolving() -> bool:
 			if not w_anim.is_empty() and w_anim != "RESET":
 				return true
 
-	# Tutorial animation player in TutorialBattle
-	if has_node("AnimationPlayer"):
-		var ap: AnimationPlayer = get_node("AnimationPlayer") as AnimationPlayer
-		if is_instance_valid(ap) and ap.is_playing():
-			var ap_anim: String = ap.current_animation
-			if not ap_anim.is_empty() and ap_anim != "RESET":
-				return true
-
 	return false
 
 
@@ -529,8 +613,9 @@ func recover_from_input_lock() -> void:
 	drawing = false
 	chaining = false
 	pausing_weapons.clear()
-	if dragging:
+	if dragging or pressed_card:
 		dragging = false
+		pressed_card = null
 		dragged_card = null
 	select_cooldown_token += 1
 	select_on_cooldown = false
@@ -545,13 +630,13 @@ func recover_from_input_lock() -> void:
 		player.play("base_idle")
 
 	# Re-enable UI elements and recalculate button states
-	weapons_display.buttons_disable(false)
 	update_attack_buttons()
-	update_crit_button()
 	update_turn_clock()
 	align_mini_cards()
-	if curr_weapon and is_instance_valid(mini_equipped):
-		weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
+	if is_instance_valid(weapon_desc) and curr_weapon and is_instance_valid(mini_equipped):
+		weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
+	update_crit_indicator()
+	update_weapon_gems()
 
 #endregion
 
@@ -563,12 +648,13 @@ func recover_from_input_lock() -> void:
 ## Spawn card. ONLY USE WHEN LOADING SAVE. NO CHECKS FOR GOING OVER LIMIT
 func spawn_card(mini_data: Dictionary) -> void:
 	var mini_card: MiniCard = MiniCard.new_random_card(Globals.armory.keys())
-	mini_card.position = armory_position
-	add_child(mini_card)
+	mini_card.position = get_armory_center()
+	mini_card_container.add_child(mini_card)
 
 	Globals.assign_vars_from_dict(mini_card, mini_data)
 	mini_card.update_visuals()
 	connect_mini_card_signals(mini_card)
+	update_armory_capacity()
 
 
 ## Draws card through joker animation
@@ -586,18 +672,24 @@ func draw_card(amount: int = 1) -> void:
 
 	for i: int in range(amount):
 		var mini_card: MiniCard = MiniCard.new_random_card(Globals.armory.keys())
-		mini_card.position = armory_position
+		mini_card.position = get_armory_center()
 		mini_card.visible = false
-		add_child(mini_card)
+		mini_card.input_pickable = false
+		mini_card_container.add_child(mini_card)
 
-		# Equips only first one
-		if i == 0:
-			equip_mini_card(mini_card, false)
+		if i == 0 and is_instance_valid(joker_reactions):
+			joker_reactions.card = mini_card
 
 		connect_mini_card_signals(mini_card)
 
 
 func align_mini_cards(tweening: bool = true) -> Tween:
+	if align_cards_tween and align_cards_tween.is_valid():
+		align_cards_tween.kill()
+	align_cards_tween = null
+
+	update_armory_capacity()
+
 	var spacing: float = 30.0
 	var mini_cards: Array[MiniCard] = get_hand_cards()
 	var num_cards: int = mini_cards.size()
@@ -605,25 +697,28 @@ func align_mini_cards(tweening: bool = true) -> Tween:
 		return null
 
 	var half: float = (num_cards - 1) / 2.0
+	var armory_center: Vector2 = get_armory_center()
 	var positions: Array[Vector2] = []
 
 	sort_cards_by_position(mini_cards)
 
 	for i: int in range(num_cards):
 		var offset_x: float = (i - half) * spacing
-		positions.append(armory_position + Vector2(offset_x, 0))
+		positions.append(armory_center + Vector2(offset_x, 0))
 
 	var tween: Tween = create_tween().set_parallel(true) if tweening else null
+	align_cards_tween = tween
 	for i: int in range(num_cards):
 		if mini_cards[i] != mini_equipped:
 			mini_cards[i].visible = true
-		mini_cards[i].z_index = 11
+			mini_cards[i].input_pickable = true
+		mini_cards[i].z_index = 0
 		if tweening and tween:
 			tween.tween_property(mini_cards[i], "position", positions[i], 0.3) \
 					.set_trans(Tween.TRANS_SINE) \
 					.set_ease(Tween.EASE_OUT)
 		else:
-			mini_cards[i].global_position = positions[i]
+			mini_cards[i].position = positions[i]
 	return tween
 
 
@@ -640,6 +735,7 @@ func start_drag_return_select_cooldown(return_tween: Tween) -> void:
 
 func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> void:
 	if mini_card:
+		player.set_cards_highlight(false)
 		if curr_weapon:
 			curr_weapon.unequip()
 
@@ -652,9 +748,13 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 			if not mini_cards.is_empty():
 				mini_equipped.position = mini_cards.back().position + Vector2(30, 0)
 			else:
-				mini_equipped.position = armory_position
+				mini_equipped.position = get_armory_center()
 			mini_equipped.visible = true
+			mini_equipped.input_pickable = true
+			mini_equipped.play("spawn")
 			mini_equipped.add_to_group("mini_cards")
+		mini_card.deselect()
+		mini_card.input_pickable = false
 		mini_card.play("equip")
 		mini_equipped = mini_card
 		mini_equipped.remove_from_group("mini_cards")
@@ -664,15 +764,19 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 		curr_weapon = null
 
 		if mini_equipped:
-			mini_equipped.position = armory_position + (Vector2(30, 0) * get_hand_cards().size())
+			mini_equipped.position = get_armory_center() + (Vector2(30, 0) * get_hand_cards().size())
 			mini_equipped.visible = true
-			mini_equipped.queue("spawn")
+			mini_equipped.input_pickable = true
+			mini_equipped.play("spawn")
 			mini_equipped.add_to_group("mini_cards")
 		mini_equipped = null
 
 	# DISPLAY: Update child variables
-	weapons_display.displayed_weapon = curr_weapon
-	weapons_display.card = mini_equipped
+	if is_instance_valid(weapon_desc):
+		weapon_desc.displayed_weapon = curr_weapon
+		weapon_desc.card = mini_equipped
+	if is_instance_valid(joker_reactions):
+		joker_reactions.card = mini_equipped
 
 	# PLAYER: Only update when equipping different weapon
 	if player_update:
@@ -684,12 +788,61 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 	# Doesn't update weapon display until after drawing
 	if not drawing:
 		update_attack_buttons()
-		weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
-		update_crit_button()
+		if is_instance_valid(weapon_desc):
+			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
+		update_weapon_gems()
+		update_crit_indicator()
 		update_turn_clock()
 
 	if not chaining:
 		align_mini_cards()
+
+func request_draw() -> void:
+	if pause_input:
+		return
+
+	if is_instance_valid(weapon_desc):
+		weapon_desc.play(&"RESET")
+	update_weapon_gems()
+	pause_input = true
+	if get_hand_cards().size() + int(mini_equipped != null) >= Globals.max_draw:
+		pause_input = false
+		return
+	actions -= 1
+	player.set_cards_highlight(false)
+	draw_card(Globals.draw_amt)
+	if is_instance_valid(joker_reactions):
+		player.play(&"base_concentrate")
+		joker_reactions.play(&"open_mouth")
+	else:
+		finish_draw()
+
+
+func finish_draw() -> void:
+	if not drawing:
+		return
+
+	drawing = false
+	align_mini_cards()
+	if mini_equipped:
+		curr_weapon.equip()
+		update_attack_buttons()
+		update_turn_clock()
+		if is_instance_valid(weapon_desc):
+			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
+		update_crit_indicator()
+		update_weapon_gems()
+	else:
+		player.play("base_idle")
+		if is_instance_valid(attack_button):
+			attack_button.disabled = true
+		if is_instance_valid(chain_button):
+			chain_button.disabled = true
+		if is_instance_valid(weapon_desc):
+			weapon_desc.display_weapon(null, null, actions)
+		update_weapon_gems()
+	pause_input = false
+
 
 #endregion
 
@@ -699,42 +852,46 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 #-------------------------------------------------------------------------------
 #region
 
-func _on_weapon_box_click() -> void:
-	if pause_input:
+func _on_weapon_desc_clicked() -> void:
+	if pause_input or not spam_timer.is_stopped():
+		return
+	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
 		return
 	equip_mini_card(null)
 
 
-func _on_draw_button_pressed() -> void:
-	if pause_input:
+func _on_player_clicked() -> void:
+	if pause_input or pressed_card or dragging or not spam_timer.is_stopped():
 		return
-
-	weapons_display.buttons_disable()
-	weapons_display.play("RESET")
-	pause_input = true
-	if get_hand_cards().size() + int(mini_equipped != null) >= Globals.max_draw:
-		pause_input = false
+	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
 		return
-	actions -= 1
-	draw_card(Globals.draw_amt)
-	weapons_display.play("joker_open_mouth")
+	if curr_weapon != null:
+		equip_mini_card(null)
+		return
+	if actions <= 0:
+		return
+	request_draw()
 
 
-func _on_cut_button_pressed() -> void:
-	if pause_input:
+func _on_weapon_gem_added(_new_rank: int) -> void:
+	if pause_input or not is_instance_valid(mini_equipped):
+		update_weapon_gems()
 		return
-	var cut: bool = mini_equipped.cut()
-	if not cut:
+	var socketed: bool = mini_equipped.socket()
+	if not socketed:
+		update_weapon_gems()
 		return
 	actions -= 1
 	equip_mini_card(mini_equipped)
 
 
-func _on_socket_button_pressed() -> void:
-	if pause_input:
+func _on_weapon_gem_removed(_new_rank: int) -> void:
+	if pause_input or not is_instance_valid(mini_equipped):
+		update_weapon_gems()
 		return
-	var socketed: bool = mini_equipped.socket()
-	if not socketed:
+	var cut: bool = mini_equipped.cut()
+	if not cut:
+		update_weapon_gems()
 		return
 	actions -= 1
 	equip_mini_card(mini_equipped)
@@ -743,9 +900,11 @@ func _on_socket_button_pressed() -> void:
 func _on_attack_button_pressed() -> void:
 	if pause_input:
 		return
-	attack_button.disabled = true
-	chain_button.disabled = true
-	if not curr_weapon or get_active_enemies().is_empty():
+	if is_instance_valid(attack_button):
+		attack_button.disabled = true
+	if is_instance_valid(chain_button):
+		chain_button.disabled = true
+	if not curr_weapon or not is_instance_valid(mini_equipped) or get_active_enemies().is_empty():
 		return
 	pause_input = true
 	initiate_combat()
@@ -754,45 +913,39 @@ func _on_attack_button_pressed() -> void:
 func _on_chain_button_pressed() -> void:
 	if pause_input:
 		return
-	attack_button.disabled = true
-	chain_button.disabled = true
-	if not curr_weapon or get_active_enemies().is_empty():
+	if is_instance_valid(attack_button):
+		attack_button.disabled = true
+	if is_instance_valid(chain_button):
+		chain_button.disabled = true
+	if not curr_weapon or not is_instance_valid(mini_equipped) or get_active_enemies().is_empty():
 		return
 	pause_input = true
 	chaining = true
 	initiate_combat()
 
 
-func _on_crit_button_pressed() -> void:
-	if crits_stored <= 0 or pause_input:
+func _on_special_name_clicked() -> void:
+	if pause_input or not spam_timer.is_stopped() or not can_use_special():
+		return
+	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
 		return
 	pause_input = true
-	crit_button.enable(false)
+	if is_instance_valid(weapon_desc):
+		weapon_desc.play_special_activate()
 	crits_stored = clamp(crits_stored - curr_weapon.special_cost, 0, Globals.max_crits)
+	update_crit_indicator()
 
 	enemies = get_tree().get_nodes_in_group("enemies")
 	curr_weapon.special_attack()
 
 	# Visuals
 	await player.special_impact
-	weapons_display.play("joker_crit_expend")
+	if is_instance_valid(joker_reactions):
+		joker_reactions.play(&"crit_expend")
 
 
-## Emitted by weapon display once ready for update
-func _on_weapon_display_update() -> void:
-	if drawing:
-		align_mini_cards()
-		if mini_equipped:
-			curr_weapon.equip()
-			update_attack_buttons()
-			update_turn_clock()
-			update_crit_button()
-		else:
-			player.play("base_idle")
-			attack_button.disabled = true
-			chain_button.disabled = true
-		pause_input = false
-		drawing = false
+func _on_joker_card_drawn() -> void:
+	finish_draw()
 
 #endregion
 
@@ -804,37 +957,20 @@ func _on_weapon_display_update() -> void:
 func _on_mini_card_input_event(_viewport: Node, event: InputEvent, _shape_idx: int, mini_card: MiniCard) -> void:
 	if not spam_timer.is_stopped() or pause_input or mini_card.used:
 		return
+	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
+		return
 
-	if dragged_card and mini_card != dragged_card:
+	if pressed_card or dragged_card:
 		return
 
 	if event is InputEventMouseButton \
-			and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			click_pos = event.position
-			dragging = false
-			dragged_card = null
-		else:
-			# Letting go of mouse button. If you were dragging or not
-			if not dragging:
-				equip_mini_card(mini_card)
-				spam_timer.wait_time = 0.5
-				spam_timer.start()
-			else:
-				# Equips if dragged over weapons display
-				if dragged_card and is_over_weapon_display(dragged_card.global_position):
-					equip_mini_card(dragged_card)
-				dragging = false
-				var return_tween: Tween = align_mini_cards()
-				start_drag_return_select_cooldown(return_tween)
-				await get_tree().create_timer(0.1).timeout # Prevents drawing minicard when hovering over another card
-				dragged_card = null
-
-	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		if event.position.distance_to(click_pos) > DRAG_THRESHOLD:
-			dragging = true
-			dragged_card = mini_card
-			dragged_card.deselect()
+			and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.pressed:
+		click_pos = get_viewport().get_mouse_position()
+		drag_offset = mini_card.position - mini_card_container.get_local_mouse_position()
+		pressed_card = mini_card
+		dragging = false
+		dragged_card = null
 
 
 func _on_mini_card_mouse_entered(mini_card: MiniCard) -> void:
@@ -854,7 +990,9 @@ func _on_mini_card_damaged(mini_card: MiniCard) -> void:
 	if mini_equipped:
 		if mini_card != mini_equipped:
 			return
-		weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
+		if is_instance_valid(weapon_desc):
+			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
+		update_weapon_gems()
 
 
 func _on_mini_card_free(_mini_card: MiniCard) -> void:
@@ -863,8 +1001,13 @@ func _on_mini_card_free(_mini_card: MiniCard) -> void:
 		equip_mini_card(null)
 
 
-func _on_spam_timer_timeout() -> void:
-	pass
+func _on_mini_card_tree_exited() -> void:
+	update_armory_capacity()
+
+
+func _on_mini_card_container_resized() -> void:
+	if not dragging and not drawing and not chaining:
+		align_mini_cards(false)
 
 
 func _on_input_failsafe_timer_timeout() -> void:
@@ -949,7 +1092,6 @@ func _on_weapon_combat_fin(_weapon: Weapon, block_unequip: bool = false) -> void
 
 	# Unequip if space in armory
 	if space_in_armory and not block_unequip:
-		weapons_display.play("draw_highlight")
 		equip_mini_card(null)
 		player.set_cards_highlight(true)
 
@@ -959,22 +1101,27 @@ func _on_weapon_combat_fin(_weapon: Weapon, block_unequip: bool = false) -> void
 
 	align_mini_cards()
 	update_attack_buttons()
-	update_crit_button()
+	update_crit_indicator()
+	update_weapon_gems()
 
 
 func _on_weapon_crit() -> void:
-	weapons_display.play("joker_crit")
+	if is_instance_valid(joker_reactions):
+		joker_reactions.play(&"crit")
 	crits_stored = clamp(crits_stored + 1, 0, Globals.max_crits)
-	update_crit_button()
+	update_crit_indicator()
 
 
 func _on_weapon_attack_impact() -> void:
-	weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
+	if is_instance_valid(weapon_desc):
+		weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
+	update_weapon_gems()
 
 
 func _on_weapon_hp_update(_hp_delta: int = combat_data["hp_delta"]) -> void:
 	hp = clamp(hp + _hp_delta, 0, Globals.max_hp)
-	health_bar.display_hp(hp, Globals.max_hp)
+	if is_instance_valid(health_bar):
+		health_bar.display_hp(hp, Globals.max_hp)
 
 
 func _on_weapon_pause(_weapon: Weapon) -> void:
@@ -1028,6 +1175,6 @@ func _on_enemy_freed(_enemy: Enemy) -> void:
 	else:
 		align_enemies()
 	update_turn_clock()
-	update_tatters()
+	update_crit_indicator()
 
 #endregion
