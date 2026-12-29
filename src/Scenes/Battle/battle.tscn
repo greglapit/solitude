@@ -8,7 +8,7 @@
 [ext_resource type="Theme" uid="uid://c1tn6nqluw762" path="res://Common/Themes/UI_theme.tres" id="6_ccl7x"]
 [ext_resource type="Texture2D" uid="uid://cng4c1atl8hc1" path="res://Scenes/Battle/Art/armory_bg.png" id="6_os4eb"]
 [ext_resource type="Texture2D" uid="uid://d28h0a8vthfyb" path="res://Scenes/Battle/Buttons/Art/red_button.png" id="7_mun7n"]
-[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
+[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://z_Archive/12.26/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
 [ext_resource type="Texture2D" uid="uid://bxtfa2cs87gg0" path="res://Scenes/Battle/Buttons/Art/blue_button.png" id="8_sdmf2"]
 [ext_resource type="PackedScene" uid="uid://dew8lbyl7c7vt" path="res://Scenes/Battle/CritIndicator/crit_indicator.tscn" id="9_criti"]
 [ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="10_jd38g"]
@@ -16,17 +16,18 @@
 [ext_resource type="PackedScene" uid="uid://b55u1tjo3a1ki" path="res://Scenes/Battle/WeaponGems/weapon_gems.tscn" id="11_3wx3e"]
 [ext_resource type="PackedScene" uid="uid://cl4bgxawagw25" path="res://Scenes/Battle/WeaponDesc/weapon_desc.tscn" id="11_wdesc"]
 [ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="15_gnsnm"]
-[ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://Scenes/Battle/battle_camera_2d.tscn" id="16_4aev6"]
+[ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://z_Archive/12.26/Battle/battle_camera_2d.tscn" id="16_4aev6"]
 [ext_resource type="PackedScene" uid="uid://bewmpgn4nhlxk" path="res://Entities/Player/player.tscn" id="17_34pf4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7e3i2"]
 shader = ExtResource("15_gnsnm")
 shader_parameter/radius = 1.0
-shader_parameter/speed = 10.0
-shader_parameter/effect_color = Color(0, 0, 0, 0.2509804)
+shader_parameter/speed = 0.1
+shader_parameter/effect_color = Color(0, 0, 0, 1)
 shader_parameter/threshold = 0.1570000549574999
-shader_parameter/opacity = 0.25
+shader_parameter/opacity = 0.102000004845
 shader_parameter/pixel_size = 2.0
+shader_parameter/inverse = false
 shader_parameter/NumDivisions = 32
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_goja2"]
@@ -151,17 +152,18 @@ one_shot = true
 wait_time = 0.5
 autostart = true
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=1595769166]
+[node name="Background" type="Sprite2D" parent="." unique_id=913336189]
+texture = ExtResource("3_uu5j5")
 
-[node name="PixelFogShader" type="ColorRect" parent="UI" unique_id=1807977809 groups=["UI"]]
+[node name="PixelFogShader" type="ColorRect" parent="Background" unique_id=1807977809]
 material = SubResource("ShaderMaterial_7e3i2")
-custom_minimum_size = Vector2(559.645, 0)
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 320.0
+offset_bottom = 180.0
 mouse_filter = 2
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1595769166]
 
 [node name="HandsLabel" type="PanelContainer" parent="UI" unique_id=1184027750 groups=["UI"]]
 offset_right = 91.0
@@ -291,9 +293,6 @@ layout_mode = 2
 
 [node name="WeaponDesc" parent="UI/BottomLeftUI" unique_id=1657071913 groups=["UI"] instance=ExtResource("11_wdesc")]
 layout_mode = 2
-
-[node name="Background" type="Sprite2D" parent="." unique_id=913336189]
-texture = ExtResource("3_uu5j5")
 
 [node name="BattleCamera2D" parent="." unique_id=1195768831 instance=ExtResource("16_4aev6")]
 

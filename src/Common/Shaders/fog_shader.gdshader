@@ -1,13 +1,15 @@
 shader_type canvas_item;
 
 uniform float radius = 1.0;
-uniform float speed : hint_range(0.0, 10.0) = 0;
+uniform float speed : hint_range(0.0, 100.0) = 0.0;
 uniform vec4 effect_color : source_color = vec4(0.251, 0.0, 0.0, 1.0);
 uniform float threshold : hint_range(-1.0, 2.0) = 0.5;
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
 uniform float pixel_size : hint_range(1.0, 64.0, 1.0) = 2;
+uniform bool inverse = false;
 
 varying vec2 local_pos;
+varying vec4 modulate_color;
 
 float snoise(vec3 uv, float res)
 {
@@ -40,6 +42,7 @@ uniform int NumDivisions = 32;
 void vertex()
 {
 	local_pos = VERTEX;
+	modulate_color = COLOR;
 }
 
 
@@ -64,15 +67,15 @@ void fragment()
 
 	vec3 coord = vec3(atan(p.x, p.y) / 6.2832 + 0.5, length(p) * 0.4, 0.5);
 
-	float time = (speed != 0.0) ? (TIME / speed) : 0.0; // * .025;
+	float time = TIME * speed;
 	for (int i = 1; i <= 7; i++)
 	{
 		float power = pow(2.0, float(i));
 		color += (1.5 / power) * snoise(coord + vec3(0.0, -time * 0.05, time * 0.01), power * 16.0);
 	}
 
-	// Hard cutoff: full color when fog <= threshold, fully transparent otherwise
-	float fog_mask = step(color, threshold);
+	// Hard cutoff: normal keeps fog <= threshold, inverse keeps fog >= threshold
+	float fog_mask = inverse ? step(threshold, color) : step(color, threshold);
 
-	COLOR = vec4(effect_color.rgb, fog_mask * effect_color.a * opacity);
+	COLOR = vec4(effect_color.rgb * modulate_color.rgb, fog_mask * effect_color.a * opacity * modulate_color.a);
 }
