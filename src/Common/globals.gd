@@ -23,7 +23,7 @@ var draw_amt : int = 1
 var actions : int = 1
 var attacks : int = 1
 var max_draw : int = 3			# How many cards player can have drawn at a time
-var max_crits : int = 1
+var max_crits : int = 3
 
 # Convert all keys to int automatically for JSON
 #var armory : Dictionary = {7 : "7_severance_weapon"}: 

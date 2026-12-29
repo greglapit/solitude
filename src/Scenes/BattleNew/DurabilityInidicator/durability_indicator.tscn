@@ -1,60 +1,60 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cl762fo5nm3hx"]
 
-[ext_resource type="Script" path="res://Scenes/BattleNew/DurabilityInidicator/durability_indicator.gd" id="1_dursc"]
+[ext_resource type="Script" uid="uid://2bb8hlfpppk2" path="res://Scenes/BattleNew/DurabilityInidicator/durability_indicator.gd" id="1_dursc"]
 [ext_resource type="Texture2D" uid="uid://btqq1hts081o7" path="res://Scenes/BattleNew/DurabilityInidicator/Art/durability.png" id="2_durtx"]
 
-[node name="DurabilityIndicator" type="HBoxContainer"]
+[node name="DurabilityIndicator" type="HBoxContainer" unique_id=1521532660]
 mouse_filter = 2
 theme_override_constants/separation = 1
 alignment = 2
 script = ExtResource("1_dursc")
 
-[node name="Control" type="Control" parent="."]
-custom_minimum_size = Vector2(3, 9)
+[node name="Control" type="Control" parent="." unique_id=1798004538]
+custom_minimum_size = Vector2(3, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control"]
+[node name="Sprite2D" type="Sprite2D" parent="Control" unique_id=1041510296]
 texture = ExtResource("2_durtx")
 centered = false
 
-[node name="Control2" type="Control" parent="."]
-custom_minimum_size = Vector2(3, 9)
+[node name="Control2" type="Control" parent="." unique_id=697114898]
+custom_minimum_size = Vector2(3, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control2"]
+[node name="Sprite2D" type="Sprite2D" parent="Control2" unique_id=918535557]
 texture = ExtResource("2_durtx")
 centered = false
 
-[node name="Control3" type="Control" parent="."]
-custom_minimum_size = Vector2(3, 9)
+[node name="Control3" type="Control" parent="." unique_id=2088701013]
+custom_minimum_size = Vector2(3, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control3"]
+[node name="Sprite2D" type="Sprite2D" parent="Control3" unique_id=253274635]
 texture = ExtResource("2_durtx")
 centered = false
 
-[node name="Control4" type="Control" parent="."]
-custom_minimum_size = Vector2(3, 9)
+[node name="Control4" type="Control" parent="." unique_id=926056240]
+custom_minimum_size = Vector2(3, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control4"]
+[node name="Sprite2D" type="Sprite2D" parent="Control4" unique_id=27610390]
 texture = ExtResource("2_durtx")
 centered = false
 
-[node name="Control5" type="Control" parent="."]
-custom_minimum_size = Vector2(3, 9)
+[node name="Control5" type="Control" parent="." unique_id=354346075]
+custom_minimum_size = Vector2(3, 7)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control5"]
+[node name="Sprite2D" type="Sprite2D" parent="Control5" unique_id=413596270]
 texture = ExtResource("2_durtx")
 centered = false

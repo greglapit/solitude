@@ -447,12 +447,13 @@ func initiate_combat() -> void:
 #region
 
 func update_crit_indicator() -> void:
-	if not is_instance_valid(crit_indicator):
-		return
-	if curr_weapon == null:
-		crit_indicator.update_crits(0)
-	else:
-		crit_indicator.update_crits(crits_stored)
+	if is_instance_valid(crit_indicator):
+		if curr_weapon == null:
+			crit_indicator.update_crits(0)
+		else:
+			crit_indicator.update_crits(crits_stored)
+	if is_instance_valid(weapon_desc) and is_instance_valid(curr_weapon) and curr_weapon.has_special:
+		weapon_desc.update_crit_cost(curr_weapon.special_cost, crits_stored)
 
 
 func update_cards_highlight() -> void:
@@ -691,7 +692,7 @@ func recover_from_input_lock() -> void:
 	if is_instance_valid(weapons_display) and curr_weapon and is_instance_valid(mini_equipped):
 		weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
 	if is_instance_valid(weapon_desc) and curr_weapon and is_instance_valid(mini_equipped):
-		weapon_desc.display_weapon(curr_weapon, mini_equipped, actions)
+		weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
 	update_weapon_gems()
 
 #endregion
@@ -850,7 +851,7 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 		if is_instance_valid(weapons_display):
 			weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
 		if is_instance_valid(weapon_desc):
-			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions)
+			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
 		update_weapon_gems()
 		update_crit_indicator()
 		update_turn_clock()
@@ -1004,7 +1005,7 @@ func _on_weapon_display_update() -> void:
 		update_turn_clock()
 		update_crit_indicator()
 		if is_instance_valid(weapon_desc):
-			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions)
+			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
 		update_weapon_gems()
 	else:
 		player.play("base_idle")
@@ -1063,7 +1064,7 @@ func _on_mini_card_damaged(mini_card: MiniCard) -> void:
 		if is_instance_valid(weapons_display):
 			weapons_display.display_weapon(curr_weapon, mini_equipped, actions)
 		if is_instance_valid(weapon_desc):
-			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions)
+			weapon_desc.display_weapon(curr_weapon, mini_equipped, actions, crits_stored)
 		update_weapon_gems()
 
 

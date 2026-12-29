@@ -12,17 +12,21 @@ var is_pressed: bool = false
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var content_container: MarginContainer = $MarginContainer
 @onready var weapon_type: Label = $MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/WeaponType
-@onready var durability_indicator: DurabilityIndicator = $MarginContainer/VBoxContainer/HBoxContainer/MarginContainer3/DurabilityIndicator
+@onready var durability_indicator: DurabilityIndicator = $MarginContainer/VBoxContainer/HBoxContainer/MarginContainer3/HBoxContainer/PanelContainer/MarginContainer/DurabilityIndicator
 @onready var display_name: Label = $MarginContainer/VBoxContainer/DisplayName
 @onready var crit_cost_container: HBoxContainer = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost
 @onready var crit_cost_1: Control = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost1
 @onready var crit_cost_2: Control = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost2
 @onready var crit_cost_3: Control = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/CritCost3
+@onready var crit_cost_1_sprite: AnimatedSprite2D = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost1/AnimatedSprite2D
+@onready var crit_cost_2_sprite: AnimatedSprite2D = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/HBoxContainer/CritCost2/AnimatedSprite2D
+@onready var crit_cost_3_sprite: AnimatedSprite2D = $MarginContainer/VBoxContainer/MarginContainer/VBoxContainer/CritCost/VBoxContainer/CritCost3/AnimatedSprite2D
 @onready var special_container: MarginContainer = $MarginContainer/VBoxContainer/MarginContainer2
 @onready var special_name: Label = $MarginContainer/VBoxContainer/MarginContainer2/HBoxContainer/SpecialName
 @onready var top_left_rank: Label = $MarginContainer/MarginContainer2/TopLeftRank
 @onready var bottom_right_rank: Label = $MarginContainer/MarginContainer/BottomRightRank
 @onready var crit_cost_pips: Array[Control] = [crit_cost_1, crit_cost_2, crit_cost_3]
+@onready var crit_cost_sprites: Array[AnimatedSprite2D] = [crit_cost_1_sprite, crit_cost_2_sprite, crit_cost_3_sprite]
 
 
 # === Built In =================================================================
@@ -50,13 +54,13 @@ func _gui_input(event: InputEvent) -> void:
 # === Custom Methods ===========================================================
 
 ## Updates the weapon description display from the equipped Weapon and MiniCard.
-func display_weapon(weapon: Weapon = displayed_weapon, mini_card: MiniCard = card, _actions: int = 0) -> void:
+func display_weapon(weapon: Weapon = displayed_weapon, mini_card: MiniCard = card, _actions: int = 0, stored_crits: int = 0) -> void:
 	displayed_weapon = weapon
 	card = mini_card
 
 	if weapon and mini_card:
 		weapon.mini_equipped = mini_card
-		load_weapon_data(weapon.weap_data)
+		load_weapon_data(weapon.weap_data, stored_crits)
 		update_durability(mini_card.durability)
 		if not is_open:
 			play(&"open")
@@ -71,7 +75,7 @@ func display_weapon(weapon: Weapon = displayed_weapon, mini_card: MiniCard = car
 
 
 ## Populates all display fields and crit cost pips from a WeaponData resource.
-func load_weapon_data(data: WeaponData) -> void:
+func load_weapon_data(data: WeaponData, stored_crits: int = 0) -> void:
 	if not data:
 		clear_display()
 		return
@@ -93,7 +97,7 @@ func load_weapon_data(data: WeaponData) -> void:
 		special_name.text = "" if data.special_name == "null" else data.special_name
 		crit_cost_container.show()
 		special_container.show()
-		update_crit_cost(data.special_cost)
+		update_crit_cost(data.special_cost, stored_crits)
 	else:
 		special_name.text = ""
 		crit_cost_container.hide()
@@ -120,10 +124,13 @@ func update_durability(amount: int) -> void:
 
 
 ## Shows crit_cost_1..3 based on the weapon's special cost (clamped to 0..3).
-func update_crit_cost(cost: int) -> void:
+## Plays &"full" for pips covered by stored crits and &"empty" for remaining pips.
+func update_crit_cost(cost: int, stored_crits: int = 0) -> void:
 	var clamped_cost: int = clampi(cost, 0, crit_cost_pips.size())
 	for i: int in range(crit_cost_pips.size()):
 		crit_cost_pips[i].visible = i < clamped_cost
+		if i < clamped_cost:
+			crit_cost_sprites[i].play(&"full" if i < stored_crits else &"empty")
 
 
 ## Plays open, close, idle, or RESET animations on the popup frame.
