@@ -210,11 +210,16 @@ func get_active_enemies() -> Array[Enemy]:
 	return result
 
 
-## Returns all valid MiniCard nodes currently in the player's hand
+## Returns all valid, unbroken MiniCard nodes currently in the player's hand
 func get_hand_cards() -> Array[MiniCard]:
 	var result: Array[MiniCard] = []
 	for node: Node in get_tree().get_nodes_in_group("mini_cards"):
-		if node is MiniCard and is_instance_valid(node) and not node.is_queued_for_deletion():
+		if (
+				node is MiniCard
+				and is_instance_valid(node)
+				and not node.is_queued_for_deletion()
+				and (node as MiniCard).durability > 0
+		):
 			result.append(node as MiniCard)
 	return result
 
@@ -740,7 +745,7 @@ func start_drag_return_select_cooldown(return_tween: Tween) -> void:
 		select_on_cooldown = false
 
 
-func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true, cancel_reopen: bool = true) -> void:
+func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true, cancel_reopen: bool = true, play_card_equip: bool = true) -> void:
 	if cancel_reopen:
 		cancel_weapon_desc_reopen()
 
@@ -752,7 +757,12 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true, can
 		curr_weapon = player_weapons[mini_card.rank]
 		curr_weapon.player = player
 		curr_weapon.enemies = get_tree().get_nodes_in_group("enemies")
-		if mini_equipped and mini_equipped != mini_card:
+		if (
+				is_instance_valid(mini_equipped)
+				and mini_equipped != mini_card
+				and not mini_equipped.is_queued_for_deletion()
+				and mini_equipped.durability > 0
+		):
 			var mini_cards: Array[MiniCard] = get_hand_cards()
 			sort_cards_by_position(mini_cards)
 			if not mini_cards.is_empty():
@@ -763,17 +773,22 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true, can
 			mini_equipped.input_pickable = true
 			mini_equipped.play("spawn")
 			mini_equipped.add_to_group("mini_cards")
-		mini_card.deselect()
-		mini_card.input_pickable = false
-		mini_card.play("equip")
 		mini_equipped = mini_card
+		if play_card_equip:
+			mini_card.deselect()
+			mini_card.input_pickable = false
+			mini_card.play("equip")
 		mini_equipped.remove_from_group("mini_cards")
 	else:
 		if curr_weapon:
 			curr_weapon.unequip()
 		curr_weapon = null
 
-		if mini_equipped:
+		if (
+				is_instance_valid(mini_equipped)
+				and not mini_equipped.is_queued_for_deletion()
+				and mini_equipped.durability > 0
+		):
 			mini_equipped.position = get_armory_center() + (Vector2(30, 0) * get_hand_cards().size())
 			mini_equipped.visible = true
 			mini_equipped.input_pickable = true
@@ -804,8 +819,7 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true, can
 		update_crit_indicator()
 		update_turn_clock()
 
-	if not chaining:
-		align_mini_cards()
+	align_mini_cards()
 
 
 ## Transitions weapon_desc open/close before equipping or unequipping target_card.
@@ -841,6 +855,9 @@ func transition_equip_mini_card(target_card: MiniCard = null, keep_gems_visible:
 			finish_weapon_desc_transition(unlock_input)
 			return
 
+		target_card.deselect()
+		target_card.input_pickable = false
+		target_card.play("equip")
 		weapon_desc.display_weapon(target_weapon, target_card, actions, crits_stored)
 		update_weapon_gems()
 		await weapon_desc.content_shown
@@ -848,13 +865,19 @@ func transition_equip_mini_card(target_card: MiniCard = null, keep_gems_visible:
 			return
 
 		if is_instance_valid(target_card):
-			equip_mini_card(target_card, true, false)
+			equip_mini_card(target_card, true, false, false)
 		else:
 			weapon_desc.play(&"RESET")
 		finish_weapon_desc_transition(unlock_input)
 		return
 
 	# Currently open: wait until weapon_desc finishes closing before unequipping / switching
+	var play_card_equip: bool = true
+	if is_instance_valid(target_card) and target_card != mini_equipped:
+		target_card.deselect()
+		target_card.input_pickable = false
+		target_card.play("equip")
+		play_card_equip = false
 	weapon_desc.play(&"close")
 	update_weapon_gems()
 	await weapon_desc.closed
@@ -866,7 +889,7 @@ func transition_equip_mini_card(target_card: MiniCard = null, keep_gems_visible:
 		finish_weapon_desc_transition(unlock_input)
 		return
 
-	equip_mini_card(target_card, true, false)
+	equip_mini_card(target_card, true, false, play_card_equip)
 	if weapon_desc.is_open and not weapon_desc.is_content_visible():
 		await weapon_desc.content_shown
 		if token != weapon_desc_reopen_token:
@@ -1101,6 +1124,7 @@ func _on_mini_card_damaged(mini_card: MiniCard) -> void:
 
 
 func _on_mini_card_free(_mini_card: MiniCard) -> void:
+	_mini_card.remove_from_group("mini_cards")
 	if _mini_card == mini_equipped and not chaining:
 		await player.anim_finished
 		equip_mini_card(null)
@@ -1159,6 +1183,8 @@ func _on_weapon_weapon_used(_weapon: Weapon) -> void:
 		sorted_unused.erase(mini_equipped)
 		if not sorted_unused.is_empty():
 			var next_mini: MiniCard = sorted_unused[0]
+			if is_instance_valid(weapon_desc) and weapon_desc.is_breaking():
+				await weapon_desc.closed
 			equip_mini_card(next_mini)
 			await get_tree().create_timer(0.3).timeout # Allow turnclock to adjust
 			initiate_combat()

@@ -1,7 +1,41 @@
 [gd_scene format=3 uid="uid://cl762fo5nm3hx"]
 
 [ext_resource type="Script" uid="uid://2bb8hlfpppk2" path="res://Scenes/Battle/DurabilityInidicator/durability_indicator.gd" id="1_0oulk"]
-[ext_resource type="Texture2D" uid="uid://btqq1hts081o7" path="res://Scenes/Battle/DurabilityInidicator/Art/durability.png" id="2_3eiag"]
+[ext_resource type="Texture2D" uid="uid://dt4jot5h2pq81" path="res://Scenes/Battle/DurabilityInidicator/Art/durability.png" id="2_3eiag"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bphf3"]
+atlas = ExtResource("2_3eiag")
+region = Rect2(5, 0, 5, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fn2fj"]
+atlas = ExtResource("2_3eiag")
+region = Rect2(10, 0, 5, 9)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k44dv"]
+atlas = ExtResource("2_3eiag")
+region = Rect2(0, 0, 5, 9)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_fn2fj"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bphf3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fn2fj")
+}],
+"loop": 1,
+"name": &"blink",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k44dv")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="DurabilityIndicator" type="HBoxContainer" unique_id=1521532660]
 mouse_filter = 2
@@ -10,51 +44,56 @@ alignment = 2
 script = ExtResource("1_0oulk")
 
 [node name="Control" type="Control" parent="." unique_id=1798004538]
-custom_minimum_size = Vector2(3, 7)
+custom_minimum_size = Vector2(5, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control" unique_id=1041510296]
-texture = ExtResource("2_3eiag")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control" unique_id=310931333]
+sprite_frames = SubResource("SpriteFrames_fn2fj")
+autoplay = "default"
 centered = false
 
 [node name="Control2" type="Control" parent="." unique_id=697114898]
-custom_minimum_size = Vector2(3, 7)
+custom_minimum_size = Vector2(5, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control2" unique_id=918535557]
-texture = ExtResource("2_3eiag")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control2" unique_id=1573192035]
+sprite_frames = SubResource("SpriteFrames_fn2fj")
+autoplay = "default"
 centered = false
 
 [node name="Control3" type="Control" parent="." unique_id=2088701013]
-custom_minimum_size = Vector2(3, 7)
+custom_minimum_size = Vector2(5, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control3" unique_id=253274635]
-texture = ExtResource("2_3eiag")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control3" unique_id=111357437]
+sprite_frames = SubResource("SpriteFrames_fn2fj")
+autoplay = "default"
 centered = false
 
 [node name="Control4" type="Control" parent="." unique_id=926056240]
-custom_minimum_size = Vector2(3, 7)
+custom_minimum_size = Vector2(5, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control4" unique_id=27610390]
-texture = ExtResource("2_3eiag")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control4" unique_id=1634920237]
+sprite_frames = SubResource("SpriteFrames_fn2fj")
+autoplay = "default"
 centered = false
 
 [node name="Control5" type="Control" parent="." unique_id=354346075]
-custom_minimum_size = Vector2(3, 7)
+custom_minimum_size = Vector2(5, 9)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Sprite2D" type="Sprite2D" parent="Control5" unique_id=413596270]
-texture = ExtResource("2_3eiag")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Control5" unique_id=999696984]
+sprite_frames = SubResource("SpriteFrames_fn2fj")
+autoplay = "default"
 centered = false

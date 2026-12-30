@@ -5,7 +5,7 @@ signal weapon_display_update ## Emitted after the weapon description display fin
 signal weapon_box_click ## Emitted when the weapon description popup is left-clicked while open.
 signal special_clicked ## Emitted when SpecialName is left-clicked while the special can be used.
 signal content_shown ## Emitted when the popup content becomes visible after opening.
-signal closed ## Emitted when the popup finishes its close animation.
+signal closed ## Emitted when the popup finishes its close or break animation.
 
 var displayed_weapon: Weapon = null
 var card: MiniCard = null
@@ -29,8 +29,8 @@ var can_use_special: bool = false
 @onready var special_container: MarginContainer = $MarginContainer/VBoxContainer/MarginContainer2
 @onready var special_bg: AnimatedSprite2D = $MarginContainer/VBoxContainer/MarginContainer2/SpecialNameBG
 @onready var special_name: Label = $MarginContainer/VBoxContainer/MarginContainer2/SpecialName
-@onready var top_left_rank: Label = $MarginContainer/MarginContainer2/TopLeftRank
-@onready var bottom_right_rank: Label = $MarginContainer/MarginContainer/BottomRightRank
+@onready var top_left_rank: Label = $MarginContainer3/TopLeftRank
+@onready var bottom_right_rank: Label = $MarginContainer2/BottomRightRank
 @onready var crit_cost_pips: Array[Control] = [crit_cost_1, crit_cost_2, crit_cost_3]
 @onready var crit_cost_sprites: Array[AnimatedSprite2D] = [crit_cost_1_sprite, crit_cost_2_sprite, crit_cost_3_sprite]
 
@@ -70,15 +70,20 @@ func display_weapon(weapon: Weapon = displayed_weapon, mini_card: MiniCard = car
 
 	if weapon and mini_card:
 		weapon.mini_equipped = mini_card
-		load_weapon_data(weapon.weap_data, stored_crits)
-		update_durability(mini_card.durability)
-		if not is_open:
-			play(&"open")
-		elif not is_animating():
-			content_container.show()
+		if mini_card.durability <= 0:
+			clear_display()
+			if is_open and not is_breaking():
+				play(&"break")
+		else:
+			load_weapon_data(weapon.weap_data, stored_crits)
+			update_durability(mini_card.durability)
+			if not is_open:
+				play(&"open")
+			elif not is_animating():
+				content_container.show()
 	else:
 		clear_display()
-		if is_open or visible:
+		if (is_open or visible) and not is_breaking():
 			play(&"close")
 
 	weapon_display_update.emit()
@@ -210,6 +215,13 @@ func play(anim: StringName = &"RESET") -> void:
 			content_container.hide()
 			animated_sprite.play(&"close")
 			animated_sprite.set_frame_and_progress(0, 0.0)
+		&"break":
+			is_open = false
+			is_pressed = false
+			is_special_pressed = false
+			content_container.hide()
+			animated_sprite.play(&"break")
+			animated_sprite.set_frame_and_progress(0, 0.0)
 		&"idle":
 			is_open = true
 			show()
@@ -226,9 +238,21 @@ func play(anim: StringName = &"RESET") -> void:
 			hide()
 
 
-## Returns true if the popup is currently playing its open or close animation.
+## Returns true if the popup is currently playing its open, close, or break animation.
 func is_animating() -> bool:
-	return animated_sprite.is_playing() and (animated_sprite.animation == &"open" or animated_sprite.animation == &"close")
+	return (
+			animated_sprite.is_playing()
+			and (
+					animated_sprite.animation == &"open"
+					or animated_sprite.animation == &"close"
+					or animated_sprite.animation == &"break"
+			)
+	)
+
+
+## Returns true if the popup is currently playing its break animation.
+func is_breaking() -> bool:
+	return animated_sprite.is_playing() and animated_sprite.animation == &"break"
 
 
 ## Returns true if the popup is open and its content container is currently visible.
@@ -244,7 +268,7 @@ func _on_animated_sprite_animation_finished() -> void:
 		animated_sprite.play(&"idle")
 		content_shown.emit()
 		update_special_bg.call_deferred()
-	elif animated_sprite.animation == &"close" and not is_open:
+	elif (animated_sprite.animation == &"close" or animated_sprite.animation == &"break") and not is_open:
 		hide()
 		closed.emit()
 
