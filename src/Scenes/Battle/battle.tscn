@@ -8,7 +8,7 @@
 [ext_resource type="Theme" uid="uid://c1tn6nqluw762" path="res://Common/Themes/UI_theme.tres" id="6_ccl7x"]
 [ext_resource type="Texture2D" uid="uid://cng4c1atl8hc1" path="res://Scenes/Battle/Art/armory_bg.png" id="6_os4eb"]
 [ext_resource type="Texture2D" uid="uid://d28h0a8vthfyb" path="res://Scenes/Battle/Buttons/Art/red_button.png" id="7_mun7n"]
-[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://z_Archive/12.26/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
+[ext_resource type="PackedScene" uid="uid://c2e24843ekof6" path="res://Scenes/Battle/TurnClock/turn_clock.tscn" id="7_xhtlo"]
 [ext_resource type="Texture2D" uid="uid://bxtfa2cs87gg0" path="res://Scenes/Battle/Buttons/Art/blue_button.png" id="8_sdmf2"]
 [ext_resource type="PackedScene" uid="uid://dew8lbyl7c7vt" path="res://Scenes/Battle/CritIndicator/crit_indicator.tscn" id="9_criti"]
 [ext_resource type="Texture2D" uid="uid://dkwt60cqdl0qa" path="res://Entities/Items/item_atlas.png" id="10_jd38g"]
@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://b55u1tjo3a1ki" path="res://Scenes/Battle/WeaponGems/weapon_gems.tscn" id="11_3wx3e"]
 [ext_resource type="PackedScene" uid="uid://cl4bgxawagw25" path="res://Scenes/Battle/WeaponDesc/weapon_desc.tscn" id="11_wdesc"]
 [ext_resource type="Shader" uid="uid://bvu6mr6dwkfa5" path="res://Common/Shaders/fog_shader.gdshader" id="15_gnsnm"]
-[ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://z_Archive/12.26/Battle/battle_camera_2d.tscn" id="16_4aev6"]
+[ext_resource type="PackedScene" uid="uid://qv3uiu0pk3pt" path="res://Scenes/Battle/battle_camera_2d.tscn" id="16_4aev6"]
 [ext_resource type="PackedScene" uid="uid://bewmpgn4nhlxk" path="res://Entities/Player/player.tscn" id="17_34pf4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7e3i2"]

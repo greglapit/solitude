@@ -4,6 +4,8 @@ extends Control
 signal weapon_display_update ## Emitted after the weapon description display finishes updating.
 signal weapon_box_click ## Emitted when the weapon description popup is left-clicked while open.
 signal special_clicked ## Emitted when SpecialName is left-clicked while the special can be used.
+signal content_shown ## Emitted when the popup content becomes visible after opening.
+signal closed ## Emitted when the popup finishes its close animation.
 
 var displayed_weapon: Weapon = null
 var card: MiniCard = null
@@ -72,7 +74,7 @@ func display_weapon(weapon: Weapon = displayed_weapon, mini_card: MiniCard = car
 		update_durability(mini_card.durability)
 		if not is_open:
 			play(&"open")
-		else:
+		elif not is_animating():
 			content_container.show()
 	else:
 		clear_display()
@@ -229,15 +231,22 @@ func is_animating() -> bool:
 	return animated_sprite.is_playing() and (animated_sprite.animation == &"open" or animated_sprite.animation == &"close")
 
 
+## Returns true if the popup is open and its content container is currently visible.
+func is_content_visible() -> bool:
+	return is_open and content_container.visible
+
+
 # === Signal Callbacks =========================================================
 
 func _on_animated_sprite_animation_finished() -> void:
 	if animated_sprite.animation == &"open" and is_open:
 		content_container.show()
 		animated_sprite.play(&"idle")
+		content_shown.emit()
 		update_special_bg.call_deferred()
 	elif animated_sprite.animation == &"close" and not is_open:
 		hide()
+		closed.emit()
 
 
 func _on_special_name_item_rect_changed() -> void:

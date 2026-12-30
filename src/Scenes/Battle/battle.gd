@@ -51,6 +51,9 @@ var dragging: bool = false
 var dragged_card: MiniCard = null
 var select_on_cooldown: bool = false
 var select_cooldown_token: int = 0
+var is_transitioning_weapon_desc: bool = false
+var is_reopening_weapon_desc: bool = false
+var weapon_desc_reopen_token: int = 0
 var align_cards_tween: Tween = null
 
 # Failsafe
@@ -138,7 +141,7 @@ func _input(event: InputEvent) -> void:
 		var released_card: MiniCard = pressed_card
 		pressed_card = null
 		if not dragging:
-			equip_mini_card(released_card)
+			transition_equip_mini_card(released_card)
 			spam_timer.wait_time = 0.5
 			spam_timer.start()
 		else:
@@ -161,7 +164,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("chain_button"):
 		_on_chain_button_pressed()
 	elif event.is_action_pressed("pass_button"):
-		equip_mini_card(null)
+		if curr_weapon != null and is_instance_valid(weapon_desc) and weapon_desc.is_open:
+			await transition_equip_mini_card(null, false, false)
+		else:
+			equip_mini_card(null)
 		pause_input = true
 		initiate_combat()
 
@@ -337,6 +343,7 @@ func connect_battle_ui() -> void:
 	if is_instance_valid(weapon_desc):
 		weapon_desc.weapon_box_click.connect(_on_weapon_desc_clicked)
 		weapon_desc.special_clicked.connect(_on_special_name_clicked)
+		weapon_desc.content_shown.connect(_on_weapon_desc_content_shown)
 	if is_instance_valid(weapon_gems):
 		weapon_gems.gem_added.connect(_on_weapon_gem_added)
 		weapon_gems.gem_removed.connect(_on_weapon_gem_removed)
@@ -469,16 +476,16 @@ func update_weapon_gems() -> void:
 			curr_weapon != null
 			and is_instance_valid(mini_equipped)
 			and is_instance_valid(weapon_desc)
-			and weapon_desc.is_open
+			and (weapon_desc.is_content_visible() or is_reopening_weapon_desc)
 	)
 	if not show_gems:
 		weapon_gems.hide()
 		return
-	weapon_gems.show()
 	var can_modify: bool = actions >= 1 and mini_equipped.durability > 1
 	var allow_add: bool = Globals.armory.keys().has(mini_equipped.rank + 1)
 	var allow_remove: bool = Globals.armory.keys().has(mini_equipped.rank - 1)
 	weapon_gems.update_gems(mini_equipped.rank, can_modify, allow_add, allow_remove)
+	weapon_gems.show()
 
 
 ## Waits for any weapons undergoing pause effects, with timeout safety
@@ -733,7 +740,10 @@ func start_drag_return_select_cooldown(return_tween: Tween) -> void:
 		select_on_cooldown = false
 
 
-func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> void:
+func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true, cancel_reopen: bool = true) -> void:
+	if cancel_reopen:
+		cancel_weapon_desc_reopen()
+
 	if mini_card:
 		player.set_cards_highlight(false)
 		if curr_weapon:
@@ -797,6 +807,97 @@ func equip_mini_card(mini_card: MiniCard = null, player_update: bool = true) -> 
 	if not chaining:
 		align_mini_cards()
 
+
+## Transitions weapon_desc open/close before equipping or unequipping target_card.
+func transition_equip_mini_card(target_card: MiniCard = null, keep_gems_visible: bool = false, unlock_input: bool = true) -> void:
+	if not is_instance_valid(weapon_desc):
+		equip_mini_card(target_card)
+		return
+
+	if is_transitioning_weapon_desc:
+		return
+
+	weapon_desc_reopen_token += 1
+	var token: int = weapon_desc_reopen_token
+	is_transitioning_weapon_desc = true
+	is_reopening_weapon_desc = keep_gems_visible
+	pause_input = true
+	if is_instance_valid(weapon_gems):
+		weapon_gems.accept_input = false
+
+	# Opening from closed state: wait until weapon_desc finishes opening before equipping
+	if not weapon_desc.is_open:
+		if weapon_desc.is_animating():
+			await weapon_desc.closed
+			if token != weapon_desc_reopen_token:
+				return
+
+		if not is_instance_valid(target_card):
+			finish_weapon_desc_transition(unlock_input)
+			return
+
+		var target_weapon: Weapon = player_weapons.get(target_card.rank) as Weapon
+		if not is_instance_valid(target_weapon):
+			finish_weapon_desc_transition(unlock_input)
+			return
+
+		weapon_desc.display_weapon(target_weapon, target_card, actions, crits_stored)
+		update_weapon_gems()
+		await weapon_desc.content_shown
+		if token != weapon_desc_reopen_token:
+			return
+
+		if is_instance_valid(target_card):
+			equip_mini_card(target_card, true, false)
+		else:
+			weapon_desc.play(&"RESET")
+		finish_weapon_desc_transition(unlock_input)
+		return
+
+	# Currently open: wait until weapon_desc finishes closing before unequipping / switching
+	weapon_desc.play(&"close")
+	update_weapon_gems()
+	await weapon_desc.closed
+	if token != weapon_desc_reopen_token:
+		return
+
+	if not is_instance_valid(target_card):
+		equip_mini_card(null, true, false)
+		finish_weapon_desc_transition(unlock_input)
+		return
+
+	equip_mini_card(target_card, true, false)
+	if weapon_desc.is_open and not weapon_desc.is_content_visible():
+		await weapon_desc.content_shown
+		if token != weapon_desc_reopen_token:
+			return
+
+	finish_weapon_desc_transition(unlock_input)
+
+
+## Clears weapon_desc transition state and optionally re-enables player and gem input.
+func finish_weapon_desc_transition(unlock_input: bool = true) -> void:
+	is_transitioning_weapon_desc = false
+	is_reopening_weapon_desc = false
+	if is_instance_valid(weapon_gems):
+		weapon_gems.accept_input = true
+	if unlock_input:
+		pause_input = false
+	update_weapon_gems()
+
+
+## Cancels any active weapon_desc equip/unequip/gem transition.
+func cancel_weapon_desc_reopen() -> void:
+	if not is_transitioning_weapon_desc and not is_reopening_weapon_desc:
+		return
+	weapon_desc_reopen_token += 1
+	is_transitioning_weapon_desc = false
+	is_reopening_weapon_desc = false
+	if is_instance_valid(weapon_gems):
+		weapon_gems.accept_input = true
+	pause_input = false
+
+
 func request_draw() -> void:
 	if pause_input:
 		return
@@ -857,7 +958,11 @@ func _on_weapon_desc_clicked() -> void:
 		return
 	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
 		return
-	equip_mini_card(null)
+	transition_equip_mini_card(null)
+
+
+func _on_weapon_desc_content_shown() -> void:
+	update_weapon_gems()
 
 
 func _on_player_clicked() -> void:
@@ -866,7 +971,7 @@ func _on_player_clicked() -> void:
 	if is_instance_valid(weapon_desc) and weapon_desc.is_animating():
 		return
 	if curr_weapon != null:
-		equip_mini_card(null)
+		transition_equip_mini_card(null)
 		return
 	if actions <= 0:
 		return
@@ -882,7 +987,7 @@ func _on_weapon_gem_added(_new_rank: int) -> void:
 		update_weapon_gems()
 		return
 	actions -= 1
-	equip_mini_card(mini_equipped)
+	transition_equip_mini_card(mini_equipped, true)
 
 
 func _on_weapon_gem_removed(_new_rank: int) -> void:
@@ -894,7 +999,7 @@ func _on_weapon_gem_removed(_new_rank: int) -> void:
 		update_weapon_gems()
 		return
 	actions -= 1
-	equip_mini_card(mini_equipped)
+	transition_equip_mini_card(mini_equipped, true)
 
 
 func _on_attack_button_pressed() -> void:
