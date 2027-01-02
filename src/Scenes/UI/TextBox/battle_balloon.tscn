@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://bdwh5xhwdewrh" path="res://Scenes/UI/TextBox/balloon.gd" id="1_4ffoc"]
 [ext_resource type="Shader" uid="uid://cmsfc3n7xcoq2" path="res://Common/Shaders/double_dither.gdshader" id="2_1ywg1"]
 [ext_resource type="Texture2D" uid="uid://bn0682ovb7eem" path="res://Scenes/UI/TextBox/textbox.png" id="3_748i1"]
-[ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/dialogue_label.tscn" id="4_5rdhp"]
-[ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/dialogue_responses_menu.gd" id="5_jfyox"]
+[ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="4_5rdhp"]
+[ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="5_jfyox"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_spyqn"]
 bg_color = Color(0, 0, 0, 1)
