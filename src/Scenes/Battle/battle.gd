@@ -1,3 +1,4 @@
+class_name Battle
 extends Node2DScene
 
 signal pause_input_update(val: bool)
@@ -78,6 +79,7 @@ var crit_infinite: bool = false:
 @onready var weapon_desc: WeaponDesc = get_node_or_null("UI/BottomLeftUI/WeaponDesc") as WeaponDesc
 @onready var weapon_gems: WeaponGems = get_node_or_null("UI/BottomLeftUI/MarginContainer/WeaponGems") as WeaponGems
 @onready var joker_reactions: JokerReactions = get_node_or_null("UI/BottomRightUI/JokerReactions") as JokerReactions
+@onready var dialogue_box: BattleDialogueBox = get_node_or_null("UI/BottomRightUI/JokerReactions/BattleDialogueBox") as BattleDialogueBox
 @onready var health_bar: PanelContainer = get_node_or_null("UI/BottomRightUI/HealthBar") as PanelContainer
 @onready var chain_button: TextureButton = get_node_or_null("UI/BottomCenterUI/HBoxContainer/ChainButton") as TextureButton
 @onready var attack_button: TextureButton = get_node_or_null("UI/BottomCenterUI/HBoxContainer/AttackButton") as TextureButton
@@ -562,6 +564,8 @@ func is_resolving() -> bool:
 		return true
 
 	# Active dialogue balloons in scene
+	if is_instance_valid(dialogue_box) and dialogue_box.visible:
+		return true
 	for child: Node in get_tree().root.get_children():
 		if child is Balloon:
 			return true
@@ -1172,6 +1176,8 @@ func _on_weapon_weapon_used(_weapon: Weapon) -> void:
 	# If all weapons have been used
 	if mini_cards.all(func(n: MiniCard) -> bool: return n.used) or mini_cards.is_empty():
 		attacks = 0
+		if Weapon.TURN_ATTACK_DELAY > 0.0:
+			await get_tree().create_timer(Weapon.TURN_ATTACK_DELAY).timeout
 		initiate_combat() # Resolves combat with defend
 		return
 

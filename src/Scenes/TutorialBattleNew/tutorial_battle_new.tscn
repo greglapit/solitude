@@ -1,0 +1,671 @@
+[gd_scene format=3 uid="uid://deumjt72owh84"]
+
+[ext_resource type="PackedScene" uid="uid://dkoge0xyxyg64" path="res://Scenes/Battle/battle.tscn" id="1_battle"]
+[ext_resource type="Script" uid="uid://dah4cfb48lwyd" path="res://Scenes/TutorialBattleNew/tutorial_battle_new.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://02fpgfieu754" path="res://Scenes/TutorialBattle/Art/cards_on_ground_tutorial.png" id="3_ground"]
+[ext_resource type="Texture2D" uid="uid://cbx0ucfprogdb" path="res://Scenes/TutorialBattle/Art/mini_card_highlight.png" id="4_minihighlight"]
+[ext_resource type="Texture2D" uid="uid://c8h3cb1tj0n3e" path="res://Scenes/TutorialBattle/Art/initiative_explanation.png" id="5_initiative"]
+[ext_resource type="Texture2D" uid="uid://j2b1so5wiwbr" path="res://Scenes/TutorialBattle/Art/chain_explanation.png" id="6_chain"]
+[ext_resource type="Texture2D" uid="uid://ch2h5fcad68e3" path="res://Scenes/TutorialBattle/Art/attack_button_highlight.png" id="7_btnhighlight"]
+[ext_resource type="Texture2D" uid="uid://ckdsjkvm6tp0k" path="res://Scenes/TutorialBattle/Art/cut_socket_explanation.png" id="8_cutsocket"]
+[ext_resource type="Shader" uid="uid://cmpkb3fkvup6g" path="res://Common/Shaders/color_swap_blink.gdshader" id="9_colorswap"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bh0"]
+atlas = ExtResource("7_btnhighlight")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bh1"]
+atlas = ExtResource("7_btnhighlight")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_buttonhighlight"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh1")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 3.0
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground_cards"]
+resource_local_to_scene = true
+shader = ExtResource("9_colorswap")
+shader_parameter/target_color = Color(0.18039216, 0.13333334, 0.18431373, 1)
+shader_parameter/highlight_color = Color(1, 1, 1, 1)
+shader_parameter/color_tolerance = 0.05
+shader_parameter/interval = 0.50000002212006
+shader_parameter/enabled = false
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground_cards"]
+size = Vector2(56, 56)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mh0"]
+atlas = ExtResource("4_minihighlight")
+region = Rect2(48, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mh1"]
+atlas = ExtResource("4_minihighlight")
+region = Rect2(0, 0, 48, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_minihighlight"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mh1")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 3.0
+}]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI/BottomRightUI/HealthBar:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("UI/BottomRightUI/HealthBar:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("UI/BottomCenterUI:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("UI/BottomCenterUI:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("UI/TurnClock:visible")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("UI/TurnClock:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("UI/HandsLabel:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("UI/HandsLabel:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("CardsOnGround:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("UI/BottomCenterUI/HBoxContainer/ChainButton:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("UI/BottomCenterUI/HBoxContainer/ChainButton:modulate")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Explanations:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Explanations/Dimmer:modulate")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Explanations/Explanation:modulate")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_attack_buttons_show"]
+length = 0.33333668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI/BottomCenterUI:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("UI/BottomCenterUI:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.33333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("UI/TurnClock:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("UI/TurnClock:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.33333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_chain_button_show"]
+length = 0.33333668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI/BottomCenterUI/HBoxContainer/ChainButton:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("UI/BottomCenterUI/HBoxContainer/ChainButton:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.33333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_explain_chain"]
+length = 0.8333367
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Explanations/Dimmer:modulate")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Explanations/Explanation:modulate")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.5, 0.8333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Explanations/Explanation:texture")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("6_chain")]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Explanations:visible")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_explain_cut_socket"]
+length = 0.8333367
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Explanations/Dimmer:modulate")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Explanations/Explanation:modulate")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.5, 0.8333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Explanations/Explanation:texture")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("8_cutsocket")]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Explanations:visible")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_explain_hide"]
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Explanations/Explanation:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Explanations/Dimmer:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Explanations:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_explain_initiative"]
+length = 0.8333367
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Explanations/Dimmer:modulate")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Explanations/Explanation:modulate")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.5, 0.8333333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Explanations/Explanation:texture")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("5_initiative")]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Explanations:visible")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_hands_label_show"]
+length = 0.33333668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI/HandsLabel:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("UI/HandsLabel:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.33333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_hp_bar_show"]
+length = 0.33333668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("UI/BottomRightUI/HealthBar:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("UI/BottomRightUI/HealthBar:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.33333334),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_tutorial"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"attack_buttons_show": SubResource("Animation_attack_buttons_show"),
+&"chain_button_show": SubResource("Animation_chain_button_show"),
+&"explain_chain": SubResource("Animation_explain_chain"),
+&"explain_cut_socket": SubResource("Animation_explain_cut_socket"),
+&"explain_hide": SubResource("Animation_explain_hide"),
+&"explain_initiative": SubResource("Animation_explain_initiative"),
+&"hands_label_show": SubResource("Animation_hands_label_show"),
+&"hp_bar_show": SubResource("Animation_hp_bar_show")
+}
+
+[node name="TutorialBattleNew" unique_id=104853398 instance=ExtResource("1_battle")]
+script = ExtResource("2_script")
+
+[node name="HandsLabel" parent="UI" parent_id_path=PackedInt32Array(1595769166) index="0" unique_id=1184027750]
+visible = false
+modulate = Color(1, 1, 1, 0)
+
+[node name="MiniCardContainer" parent="UI/BottomRightUI" parent_id_path=PackedInt32Array(1148080495) index="1" unique_id=825787941]
+modulate = Color(1, 1, 1, 0)
+
+[node name="HealthBar" parent="UI/BottomRightUI" parent_id_path=PackedInt32Array(1148080495) index="2" unique_id=459755135]
+modulate = Color(1, 1, 1, 0)
+
+[node name="BottomCenterUI" parent="UI" parent_id_path=PackedInt32Array(1595769166) index="2" unique_id=583966522]
+visible = false
+modulate = Color(1, 1, 1, 0)
+
+[node name="CritIndicator" parent="UI/BottomCenterUI/CritContainer" parent_id_path=PackedInt32Array(2054455226) index="0" unique_id=2054455225]
+visible = false
+
+[node name="ChainButton" parent="UI/BottomCenterUI/HBoxContainer" parent_id_path=PackedInt32Array(579140497) index="1" unique_id=1391357422]
+visible = false
+modulate = Color(1, 1, 1, 0)
+
+[node name="TurnClock" parent="UI" parent_id_path=PackedInt32Array(1595769166) index="3" unique_id=1006848891]
+visible = false
+modulate = Color(1, 1, 1, 0)
+
+[node name="ButtonHighlight" type="AnimatedSprite2D" parent="UI" parent_id_path=PackedInt32Array(1595769166) index="5" unique_id=2058493707]
+visible = false
+z_index = 20
+sprite_frames = SubResource("SpriteFrames_buttonhighlight")
+
+[node name="CardsOnGround" type="Sprite2D" parent="." index="10" unique_id=1492837101]
+z_index = 9
+material = SubResource("ShaderMaterial_ground_cards")
+position = Vector2(2, 52)
+texture = ExtResource("3_ground")
+hframes = 5
+
+[node name="ClickArea" type="Area2D" parent="CardsOnGround" index="0" unique_id=1492837102]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CardsOnGround/ClickArea" index="0" unique_id=1492837103]
+position = Vector2(-76, 66)
+shape = SubResource("RectangleShape2D_ground_cards")
+
+[node name="MiniCardHighlight" type="AnimatedSprite2D" parent="." index="11" unique_id=1583948202]
+z_index = 20
+sprite_frames = SubResource("SpriteFrames_minihighlight")
+
+[node name="TutorialAnimationPlayer" type="AnimationPlayer" parent="." index="12" unique_id=1674059303]
+libraries/ = SubResource("AnimationLibrary_tutorial")
+
+[node name="Explanations" type="CanvasLayer" parent="." index="13" unique_id=1765160404]
+layer = 2
+visible = false
+
+[node name="Dimmer" type="ColorRect" parent="Explanations" index="0" unique_id=1856271505]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+color = Color(0, 0, 0, 0.85)
+
+[node name="Explanation" type="Sprite2D" parent="Explanations" index="1" unique_id=1947382606]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(320, 180)
+texture = ExtResource("5_initiative")

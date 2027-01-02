@@ -1,4 +1,4 @@
-class_name Battle
+#class_name Battle
 extends Node2DScene
 
 signal pause_input_update(val: bool)

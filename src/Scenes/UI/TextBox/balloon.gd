@@ -106,6 +106,8 @@ func _process(_delta: float) -> void:
 	pass
 
 func _unhandled_input(_event: InputEvent) -> void:
+	if not visible:
+		return
 	_on_balloon_gui_input(_event)
 	
 	# Only the balloon is allowed to handle input while it's showing

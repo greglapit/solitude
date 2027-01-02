@@ -12,6 +12,7 @@ var dazed : bool = false:
 var attack_disabled : bool = false
 var hurtbox_pressed : bool = false
 var hurtbox_hovered : bool = false
+var force_hide_cards : bool = false
 
 # Effect Logic
 
@@ -57,7 +58,7 @@ func set_cards_highlight(enabled : bool) -> void:
 
 
 func update_cards_visibility(anim_name : StringName) -> void:
-	cards.visible = anim_name in CARDS_VISIBLE_ANIMS
+	cards.visible = (not force_hide_cards) and (anim_name in CARDS_VISIBLE_ANIMS)
 
 # === Built In =================================================================
 

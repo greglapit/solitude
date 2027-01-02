@@ -1,0 +1,71 @@
+~ start
+do wait(1.5)
+
+do player.play("tutorial_get_up")
+do! player.play("base_idle")
+Fool: ...
+Fool: Where am I...
+Fool: *animation of the player's head in pain, hinting at amnesia issues*
+
+do wait(0.5)
+do spawn_enemy(3)
+do tutorial_ap.play("hp_bar_show")
+do wait(1.5)
+
+do initiate_combat()
+do! player.play("base_idle")
+Fool: Why must I experience hostility...
+
+=> END
+
+~ equip_first_card
+Fool: Daggers... Perhaps I have a chance at surviving this encounter.
+do explain(Explains.INITIATIVE)
+=> END
+
+~ hint_grab_new_card
+Fool: I have time to grab another card before the enemy attacks again.
+do set_grab_highlight(true)
+=> END
+
+~ hint_equip_crit_card
+% Fool: I think I can use a better weapon for this enemy.
+% Fool: Another weapon is better suited for this enemy.
+=> END
+
+~ equip_second_card
+Fool: What a powerful gem...
+=> END
+
+~ hint_chain_attack
+Fool: Let me try chaining these weapons together...
+=> END
+
+~ weapon_break
+Fool: These weapons are quite fragile...
+=> END
+
+~ equip_fourth_card
+Fool: A balanced spear...
+=> END
+
+~ hint_cut
+Fool: I can make this weapon more effective here...
+=> END
+
+~ no_more_cards_left
+Fool: There are no more cards left...
+=> END
+
+~ first_time_draw
+Fool: I've run out of weapons...
+Fool: But...perhaps I can replicate their structure.
+=> END
+
+~ generated_first_time
+Fool: Excellent.
+=> END
+
+~ reached_max_hand
+Fool: It appears I can only carry three weapons at a time...
+=> END

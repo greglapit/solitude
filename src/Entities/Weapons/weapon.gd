@@ -1,6 +1,8 @@
 @abstract class_name Weapon
 extends Node2D
 
+const TURN_ATTACK_DELAY: float = 0.5 ## Seconds to pause between player and enemy attacks.
+
 @onready var animation_player : AnimationPlayer = $WeaponEffects/AnimationPlayer		## Weapon Effects animation player
 @onready var weapon_effects : Sprite2D = $WeaponEffects
 var base_name : String = get_script().get_path().get_file().get_basename()
@@ -236,6 +238,11 @@ func _on_player_anim_finished(anim : String) -> void:
 		if !reciprocal_attack:
 			combat_fin.emit()
 		else:
+			if TURN_ATTACK_DELAY > 0.0:
+				player.play(player_idle_anim)
+				await get_tree().create_timer(TURN_ATTACK_DELAY).timeout
+				if not active or not is_instance_valid(player):
+					return
 			if using_special:
 				player.play(player_special_anim)
 			else:
